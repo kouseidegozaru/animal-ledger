@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { TrackedLink } from "@/components/Tracked";
+import { J } from "@/components/Jp";
 import { LpTabs } from "@/components/LpTabs";
 import { CheckIcon, ExportMock, HeroMock, LogoMark, RecordMock, ReportMock } from "@/components/LpMocks";
 import { ENV_TRADER_URL, LEGAL_DOCS, OPERATOR, PRICE_LABEL, SITE_NAME, TRIAL_DAYS } from "@/lib/site";
@@ -106,35 +107,35 @@ export default async function LandingPage() {
     "@type": "FAQPage",
     mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   };
-  const deadlineText = dl.days === 0 ? "本日が次回の定期報告の締切日" : `次回の定期報告の締切まであと${dl.days}日`;
+  const deadlineText = dl.days === 0 ? "本日が定期報告の締切日" : `定期報告の締切まであと${dl.days}日`;
 
   const tabs = [
     {
-      id: "record", label: "記録する", title: "日々の記録を、確定台帳と下書きに分けて残す",
+      id: "record", label: "記録する", title: <J>日々の記録を、確定台帳と下書きに分けて残す</J>,
       body: (
         <>
-          <p>個体の情報、預かり・販売・貸出し・展示・訓練・譲受の取引・保管記録、清掃・消毒・巡回の日次記録を入力します。</p>
-          <p>必須項目が足りない記録は下書きにとどめ、確定した台帳と分けて管理します。既存の台帳はCSVで取り込めます。</p>
+          <p><J>個体の情報、預かり・販売・貸出し・展示・訓練・譲受の取引・保管記録、清掃・消毒・巡回の日次記録を入力します。</J></p>
+          <p><J>必須項目が足りない記録は下書きにとどめ、確定した台帳と分けて管理します。既存の台帳はCSVで取り込めます。</J></p>
         </>
       ),
       visual: <RecordMock />,
     },
     {
-      id: "total", label: "集計する", title: "定期報告の集計と、繁殖の基準を自動で",
+      id: "total", label: "集計する", title: <J>定期報告の集計と、繁殖の基準を自動で</J>,
       body: (
         <>
-          <p>年度を選ぶと、頭数と取引件数を集計し、様式第11の2の月別内訳（新規所有数・販売等数など）をCSVで出力できます。</p>
-          <p>繁殖台帳では、犬の生涯出産回数や、犬・猫の交配時の年齢が基準を超えそうなときに警告します。</p>
+          <p><J>年度を選ぶと、頭数と取引件数を集計し、様式第11の2の月別内訳（新規所有数・販売等数など）をCSVで出力できます。</J></p>
+          <p><J>繁殖台帳では、犬の生涯出産回数や、犬・猫の交配時の年齢が基準を超えそうなときに警告します。</J></p>
         </>
       ),
       visual: <ReportMock />,
     },
     {
-      id: "export", label: "出力する", title: "立入検査には、期間を指定してそのまま出す",
+      id: "export", label: "出力する", title: <J>立入検査には、期間を指定してそのまま出す</J>,
       body: (
         <>
-          <p>期間を指定して全台帳をCSVで出力、またはそのまま印刷できます。</p>
-          <p>作成・変更・確定の履歴は監査ログに追記専用で残るため、記録の経緯をたどれます。</p>
+          <p><J>期間を指定して全台帳をCSVで出力、またはそのまま印刷できます。</J></p>
+          <p><J>作成・変更・確定の履歴は監査ログに追記専用で残るため、記録の経緯をたどれます。</J></p>
         </>
       ),
       visual: <ExportMock />,
@@ -165,13 +166,20 @@ export default async function LandingPage() {
         <section className="ld-hero" aria-labelledby="ld-h1">
           <div className="ld-wrap">
             <ul className="ld-facts" aria-label="サービスの要点">
-              <li>様式第11の2の定期報告に対応</li>
-              <li>記録は5年保存の前提で管理</li>
-              <li className="ld-fact-deadline">{deadlineText}（{dl.label}）</li>
+              <li><J>様式第11の2に対応</J></li>
+              <li><J>5年保存の前提で管理</J></li>
+              <li className="ld-fact-deadline">
+                <span><J>{deadlineText}</J></span>
+                <small>締切日 <span className="ld-nw">{dl.label}</span></small>
+              </li>
             </ul>
-            <h1 id="ld-h1">第一種動物取扱業のための、法定記録台帳。</h1>
+            <h1 id="ld-h1">
+              <span className="ld-ph"><J>第一種動物取扱業の|ための、</J></span>
+              <span className="ld-ph">法定記録台帳。</span>
+            </h1>
             <p className="ld-lead">
-              ペットホテル・トリミング・シッター、販売、ブリーダー、貸出し、展示、訓練、譲受飼養まで。日々の記録から、定期報告の集計までをひとつにまとめます。
+              <J>ペットホテル・トリミング・シッター、販売、ブリーダー、貸出し、展示、訓練、譲受飼養まで。</J>
+              <J>日々の記録から、定期報告の集計までを、ひとつにまとめて管理できます。</J>
             </p>
             <div className="ld-actions">
               {signedIn ? (
@@ -184,7 +192,11 @@ export default async function LandingPage() {
               )}
             </div>
             {!signedIn && (
-              <p className="ld-note-small">クレジットカード不要 ／ 自動で有料に移行しません ／ {PRICE_LABEL}</p>
+              <ul className="ld-assure" aria-label="ご利用条件">
+                <li><CheckIcon /><J>クレジットカード不要</J></li>
+                <li><CheckIcon /><J>自動で有料に移行しません</J></li>
+                <li><CheckIcon /><J>{PRICE_LABEL}</J></li>
+              </ul>
             )}
           </div>
           <div className="ld-wrap ld-stage-wrap">
@@ -192,11 +204,11 @@ export default async function LandingPage() {
               <div className="ld-stage-clip"><HeroMock /></div>
               <div className="ld-float ld-float-a" aria-hidden="true">
                 <span className="ld-pill ld-pill-warn">繁殖警告</span>
-                <p><b>モカ</b>の生涯出産回数が、上限の6回に達しています。</p>
+                <p><J>モカの生涯出産回数が、上限の6回に達しています。</J></p>
               </div>
               <div className="ld-float ld-float-b" aria-hidden="true">
                 <span className="ld-pill ld-pill-ok">集計済み</span>
-                <p>定期報告の期限まで<b>あと{dl.days}日</b>。月別内訳をCSVで出力できます。</p>
+                <p><J>{`定期報告の締切まであと${dl.days}日。月別内訳をCSVで出力できます。`}</J></p>
               </div>
             </div>
             <p className="ld-caption">画面イメージ（表示は架空のデータです）</p>
@@ -206,16 +218,16 @@ export default async function LandingPage() {
         <section className="ld-section ld-soft" aria-labelledby="ld-industry">
           <div className="ld-wrap">
             <p className="ld-eyebrow">対象の業種</p>
-            <h2 id="ld-industry" className="ld-reveal">自分の業種の台帳として、そのまま使えます</h2>
+            <h2 id="ld-industry" className="ld-reveal"><J>自分の業種の台帳として、|そのまま使えます</J></h2>
             <ul className="ld-chips" aria-label="対応する業種">
               {INDUSTRY_CHIPS.map((c) => (<li key={c}>{c}</li>))}
             </ul>
             <div className="ld-cols3">
               {INDUSTRIES.map(([t, sub, d]) => (
                 <div className="ld-col" key={t}>
-                  <h3>{t}</h3>
-                  <p className="ld-sub">{sub}</p>
-                  <p>{d}</p>
+                  <h3><J>{t}</J></h3>
+                  <p className="ld-sub"><J>{sub}</J></p>
+                  <p><J>{d}</J></p>
                 </div>
               ))}
             </div>
@@ -225,13 +237,13 @@ export default async function LandingPage() {
         <section className="ld-section" aria-labelledby="ld-worry">
           <div className="ld-wrap">
             <p className="ld-eyebrow">よくある不安と、その解決</p>
-            <h2 id="ld-worry" className="ld-reveal">法定の記録で、手が止まりやすいところ</h2>
+            <h2 id="ld-worry" className="ld-reveal"><J>法定の記録で、|手が止まりやすいところ</J></h2>
             <div className="ld-worries">
               {WORRIES.map(([big, q, a]) => (
                 <div className="ld-worry ld-reveal" key={big}>
                   <h3 className="ld-big">{big}</h3>
-                  <p className="ld-q"><span className="ld-tag">不安</span>{q}</p>
-                  <p className="ld-a"><span className="ld-tag ld-tag-a">解決</span>{a}</p>
+                  <p className="ld-q"><span className="ld-tag">不安</span><J>{q}</J></p>
+                  <p className="ld-a"><span className="ld-tag ld-tag-a">解決</span><J>{a}</J></p>
                 </div>
               ))}
             </div>
@@ -241,10 +253,10 @@ export default async function LandingPage() {
         <section className="ld-section ld-soft" aria-labelledby="ld-features">
           <div className="ld-wrap">
             <p className="ld-eyebrow">できること</p>
-            <h2 id="ld-features" className="ld-reveal">記録する、集計する、出力する</h2>
+            <h2 id="ld-features" className="ld-reveal"><J>記録する、集計する、出力する</J></h2>
             <LpTabs tabs={tabs} />
             <p className="ld-more">
-              ほかにも、CSVインポート、スタッフ招待（責任者／スタッフ権限）、追記専用の監査ログに対応しています。
+              <J>ほかにも、CSVインポート、スタッフ招待（責任者／スタッフ権限）、追記専用の監査ログに対応しています。</J>
             </p>
           </div>
         </section>
@@ -252,13 +264,13 @@ export default async function LandingPage() {
         <section className="ld-section" aria-labelledby="ld-steps">
           <div className="ld-wrap">
             <p className="ld-eyebrow">はじめかた</p>
-            <h2 id="ld-steps" className="ld-reveal">使い方は3ステップ</h2>
+            <h2 id="ld-steps" className="ld-reveal"><J>使い方は3ステップ</J></h2>
             <ol className="ld-steps">
               {STEPS.map(([t, d], i) => (
                 <li key={t}>
                   <span className="ld-stepno" aria-hidden="true">0{i + 1}</span>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
+                  <h3><J>{t}</J></h3>
+                  <p><J>{d}</J></p>
                 </li>
               ))}
             </ol>
@@ -268,12 +280,12 @@ export default async function LandingPage() {
         <section className="ld-section ld-soft" id="price" aria-labelledby="ld-price">
           <div className="ld-wrap">
             <p className="ld-eyebrow">料金</p>
-            <h2 id="ld-price" className="ld-reveal">料金は、ひとつだけ</h2>
+            <h2 id="ld-price" className="ld-reveal"><J>料金は、ひとつだけ</J></h2>
             <div className="ld-pricecard">
               <div className="ld-priceleft">
                 <p className="ld-pricenum"><span className="ld-yen">月額</span>980<span className="ld-yen">円（税込）</span></p>
-                <p className="ld-pricetrial">登録から{TRIAL_DAYS}日間は無料</p>
-                <p className="ld-sub">有料の登録後は1か月ごとの自動更新で、設定画面からいつでも解約できます。解約後も、次の課金日の前日まで利用できます。</p>
+                <p className="ld-pricetrial"><J>{`登録から${TRIAL_DAYS}日間は無料`}</J></p>
+                <p className="ld-sub"><J>有料の登録後は1か月ごとの自動更新で、設定画面からいつでも解約できます。解約後も、次の課金日の前日まで利用できます。</J></p>
                 {!signedIn && (
                   <TrackedLink className="ld-btn ld-btn-lg" href="/signup" track={ctaTrack("lp_price")}>{TRIAL_DAYS}日間無料ではじめる</TrackedLink>
                 )}
@@ -282,14 +294,14 @@ export default async function LandingPage() {
               <div className="ld-priceright">
                 <h3>含まれるもの</h3>
                 <ul className="ld-checklist">
-                  {INCLUDED.map((x) => (<li key={x}><CheckIcon />{x}</li>))}
+                  {INCLUDED.map((x) => (<li key={x}><CheckIcon /><span><J>{x}</J></span></li>))}
                 </ul>
                 <h3>あんしんのために</h3>
                 <ul className="ld-checklist">
-                  <li><CheckIcon />カード登録なしで始められ、登録しなければ課金されません</li>
-                  <li><CheckIcon />無料期間が終わっても自動で有料に移行せず、閲覧のみになります</li>
-                  <li><CheckIcon />閲覧のみの状態でも、閲覧・CSV出力・印刷ができます</li>
-                  <li><CheckIcon />閲覧のみから90日後にデータを削除します（削除前にCSVで出力できます）</li>
+                  <li><CheckIcon /><span><J>カード登録なしで始められ、登録しなければ課金されません</J></span></li>
+                  <li><CheckIcon /><span><J>無料期間が終わっても自動で有料に移行せず、閲覧のみになります</J></span></li>
+                  <li><CheckIcon /><span><J>閲覧のみの状態でも、閲覧・CSV出力・印刷ができます</J></span></li>
+                  <li><CheckIcon /><span><J>閲覧のみから90日後にデータを削除します（削除前にCSVで出力できます）</J></span></li>
                 </ul>
               </div>
             </div>
@@ -299,16 +311,16 @@ export default async function LandingPage() {
         <section className="ld-section" aria-labelledby="ld-compare">
           <div className="ld-wrap">
             <p className="ld-eyebrow">比較</p>
-            <h2 id="ld-compare" className="ld-reveal">紙・Excel管理との比較</h2>
+            <h2 id="ld-compare" className="ld-reveal"><J>紙・Excel管理との比較</J></h2>
             <table className="ld-compare">
               <caption className="sr-only">紙・Excelでの管理とどうぶつ台帳の比較</caption>
               <thead><tr><th scope="col">項目</th><th scope="col">紙・Excel管理</th><th scope="col">{SITE_NAME}</th></tr></thead>
               <tbody>
                 {COMPARE.map(([k, a, b]) => (
                   <tr key={k}>
-                    <th scope="row">{k}</th>
-                    <td data-label="紙・Excel管理">{a}</td>
-                    <td data-label={SITE_NAME}>{b}</td>
+                    <th scope="row"><J>{k}</J></th>
+                    <td data-label="紙・Excel管理"><J>{a}</J></td>
+                    <td data-label={SITE_NAME}><J>{b}</J></td>
                   </tr>
                 ))}
               </tbody>
@@ -319,18 +331,18 @@ export default async function LandingPage() {
         <section className="ld-section ld-soft" aria-labelledby="ld-trust">
           <div className="ld-wrap">
             <p className="ld-eyebrow">法令と記録の根拠</p>
-            <h2 id="ld-trust" className="ld-reveal">法令の数字に合わせて、記録を設計しています</h2>
+            <h2 id="ld-trust" className="ld-reveal"><J>法令の数字に合わせて、|記録を設計しています</J></h2>
             <div className="ld-trustgrid">
               {FACTS.map(([big, t, d]) => (
                 <div className="ld-fact" key={big}>
                   <p className="ld-big">{big}</p>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
+                  <h3><J>{t}</J></h3>
+                  <p><J>{d}</J></p>
                 </div>
               ))}
             </div>
             <p className="ld-legal">
-              本サービスは記録・集計の支援ツールであり、法令の遵守を保証するものではなく、法的助言でもありません。法令の数値・期限・基準は変更されることがあります。最終確認は自治体および
+              <J>本サービスは記録・集計の支援ツールであり、法令の遵守を保証するものではなく、法的助言でもありません。法令の数値・期限・基準は変更されることがあります。最終確認は自治体および</J>
               <a href={ENV_TRADER_URL} target="_blank" rel="noreferrer">環境省「第一種動物取扱業者の規制」</a>の最新の案内で行ってください。
             </p>
           </div>
@@ -339,21 +351,21 @@ export default async function LandingPage() {
         <section className="ld-section" aria-labelledby="ld-faq">
           <div className="ld-wrap ld-narrow">
             <p className="ld-eyebrow">FAQ</p>
-            <h2 id="ld-faq" className="ld-reveal">よくある質問</h2>
+            <h2 id="ld-faq" className="ld-reveal"><J>よくある質問</J></h2>
             <div className="ld-faq">
               {FAQ.map(([q, a]) => (
-                <details key={q}><summary>{q}</summary><p>{a}</p></details>
+                <details key={q}><summary><span><J>{q}</J></span></summary><p><J>{a}</J></p></details>
               ))}
             </div>
           </div>
         </section>
 
         {!signedIn && (
-          <section className="ld-section ld-soft ld-final" aria-labelledby="ld-final">
+          <section className="ld-final" aria-labelledby="ld-final">
             <div className="ld-wrap">
-              <h2 id="ld-final">{TRIAL_DAYS}日間、無料で記録をはじめましょう</h2>
-              <p>{PRICE_LABEL}。カード登録は不要で、自動で有料に移行することもありません。</p>
-              <TrackedLink className="ld-btn ld-btn-lg" href="/signup" track={ctaTrack("lp_final")}>{TRIAL_DAYS}日間無料ではじめる</TrackedLink>
+              <h2 id="ld-final"><J>{`${TRIAL_DAYS}日間、|無料で記録をはじめましょう`}</J></h2>
+              <p><J>{`${PRICE_LABEL}。カード登録は不要で、自動で有料に移行することもありません。`}</J></p>
+              <TrackedLink className="ld-btn ld-btn-lg ld-btn-onDark" href="/signup" track={ctaTrack("lp_final")}>{TRIAL_DAYS}日間無料ではじめる</TrackedLink>
             </div>
           </section>
         )}
@@ -371,6 +383,11 @@ export default async function LandingPage() {
             {LEGAL_DOCS.map((d) => (<Link key={d.slug} href={`/legal/${d.slug}`}>{d.title}</Link>))}
             <a href={ENV_TRADER_URL} target="_blank" rel="noreferrer">環境省の案内</a>
           </nav>
+        </div>
+        <div className="ld-wrap">
+          <p className="ld-disclaimer">
+            <J>本サービスは記録・集計の支援ツールであり、法的助言ではありません。法令の数値・期限・基準（保存年限5年、定期報告の期限5月30日、犬の生涯出産回数の上限6回など）は、最終確認を必ず自治体・環境省の最新案内で行ってください。</J>
+          </p>
         </div>
       </footer>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />

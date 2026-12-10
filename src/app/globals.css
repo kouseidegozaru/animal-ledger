@@ -94,13 +94,19 @@ tr.is-draft td { background: #fffaf0; }
   --ld-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 12px 32px -8px rgb(15 23 42 / .12);
   --ld-shadow-lg: 0 1px 2px rgb(15 23 42 / .06), 0 8px 24px -4px rgb(15 23 42 / .1), 0 32px 64px -16px rgb(15 23 42 / .16);
   flex: 1; width: 100%; background: #fff; color: var(--ld-ink); font-size: 1rem; font-weight: 400; line-height: 1.8;
+  /* 日本語の改行: 単語の途中で折らない。文節の切れ目は <wbr>（src/components/Jp.tsx）で与え、はみ出す場合だけ anywhere で折る */
+  word-break: keep-all; overflow-wrap: anywhere; line-break: strict;
 }
+/* auto-phrase 対応ブラウザ（Chrome 119+ など）は文節単位の改行を優先する。<wbr> も併用される */
+@supports (word-break: auto-phrase) { .ld { word-break: auto-phrase; } }
+.ld-nw { white-space: nowrap; }
+.ld-ph { display: inline-block; }
 .ld a { color: var(--ld-accent-strong); }
-.ld h1, .ld h2, .ld h3 { color: var(--ld-ink); font-weight: 700; margin: 0; text-wrap: balance; line-break: strict; }
-.ld h1 { font-size: 1.875rem; line-height: 1.4; letter-spacing: -.02em; }
+.ld h1, .ld h2, .ld h3 { color: var(--ld-ink); font-weight: 700; margin: 0; text-wrap: balance; }
+.ld h1 { font-size: 1.75rem; line-height: 1.4; letter-spacing: -.02em; }
 .ld h2 { font-size: 1.5rem; line-height: 1.4; letter-spacing: -.01em; margin-bottom: 2rem; }
 .ld h3 { font-size: 1.125rem; line-height: 1.5; margin-bottom: .5rem; }
-.ld p { margin: 0 0 1rem; }
+.ld p { margin: 0 0 1rem; text-wrap: pretty; }
 .ld ul, .ld ol { margin: 0; padding: 0; list-style: none; }
 .ld a:focus-visible, .ld button:focus-visible, .ld summary:focus-visible { outline: 2px solid var(--ld-accent); outline-offset: 2px; border-radius: 4px; }
 .ld .ld-main { max-width: none; margin: 0; padding: 0; }
@@ -113,7 +119,7 @@ tr.is-draft td { background: #fffaf0; }
 .ld-header { background: rgb(255 255 255 / .88); border-bottom: 1px solid var(--ld-line); }
 .ld-header-in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 .75rem; min-height: 4rem; }
 .ld .ld-brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--ld-ink); font-weight: 700; font-size: 1rem; text-decoration: none; min-height: 44px; margin: 0; }
-.ld-mark { color: var(--ld-accent); flex: none; }
+.ld-mark { color: var(--ld-accent); flex: none; border-radius: 8px; }
 .ld-nav { display: flex; align-items: center; gap: .5rem; }
 .ld .ld-navlink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .5rem; color: var(--ld-ink); font-size: .875rem; font-weight: 500; text-decoration: none; }
 .ld .ld-navlink:hover { text-decoration: underline; }
@@ -130,21 +136,27 @@ tr.is-draft td { background: #fffaf0; }
 /* ヒーロー */
 .ld-hero { padding: 3rem 0 0; text-align: center; }
 .ld-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-bottom: 1.5rem !important; }
-.ld-facts li { background: var(--ld-tint); color: var(--ld-accent-strong); border-radius: 999px; padding: .25rem .75rem; font-size: .875rem; font-weight: 500; line-height: 1.6; }
-.ld-facts .ld-fact-deadline { font-weight: 700; }
-.ld-lead { max-width: 40rem; margin: 1.5rem auto !important; color: var(--ld-sub); font-size: 1rem; line-height: 1.8; text-wrap: pretty; }
+.ld-facts { flex-direction: column; align-items: center; }
+.ld-facts li { background: var(--ld-tint); color: var(--ld-accent-strong); border-radius: 999px; padding: .25rem 1rem; font-size: .875rem; font-weight: 500; line-height: 1.6; }
+.ld-facts .ld-fact-deadline { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .5rem; background: #fff; border: 1px solid var(--ld-accent); color: var(--ld-ink); }
+.ld-facts .ld-fact-deadline > span { font-weight: 700; }
+.ld-facts .ld-fact-deadline small { font-size: .75rem; color: var(--ld-sub); }
+.ld-assure { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; margin-top: 1rem !important; font-size: .875rem; color: var(--ld-sub); }
+.ld-assure li { display: inline-flex; align-items: center; gap: .25rem; line-height: 1.7; }
+.ld-assure .ld-check { width: 16px; height: 16px; margin: 0; }
+.ld-lead { max-width: 38rem; margin: 1.5rem auto !important; color: var(--ld-sub); font-size: 1rem; line-height: 1.8; text-wrap: pretty; }
 .ld-actions { display: flex; flex-direction: column; align-items: stretch; gap: .75rem; max-width: 22rem; margin: 0 auto; }
 .ld-note-small { margin: 1rem 0 0 !important; font-size: .875rem; line-height: 1.7; color: var(--ld-sub); }
 .ld-stage-wrap { margin-top: 3rem; }
 .ld-stage { position: relative; }
-.ld-stage-clip { position: relative; overflow: hidden; max-height: 24rem; padding: 1rem 1rem 0; text-align: left; }
-.ld-stage-clip::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6rem; background: linear-gradient(to bottom, rgb(255 255 255 / 0), #fff); pointer-events: none; }
+/* 画面は最後の行まで完結して見せる（途中で切るフェードは使わない） */
+.ld-stage-clip { padding: 1rem 1rem 0; text-align: left; }
 .ld-caption { margin: .5rem 0 0 !important; font-size: .875rem; color: var(--ld-sub); text-align: center; }
 
 /* 実UI再構築（ヒーロー） */
-.ld-app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 30rem; background: #fff; border: 1px solid var(--ld-line); border-radius: 1rem; box-shadow: var(--ld-shadow-lg); overflow: hidden; font-size: .875rem; line-height: 1.6; }
+.ld-app { display: grid; grid-template-columns: minmax(0, 1fr); background: #fff; border: 1px solid var(--ld-line); border-radius: 1rem; box-shadow: var(--ld-shadow-lg); overflow: hidden; font-size: .875rem; line-height: 1.6; }
 .ld-app-side { display: none; flex-direction: column; gap: .25rem; padding: 1rem .75rem; background: var(--ld-soft); border-right: 1px solid var(--ld-line); }
-.ld-app-side span { padding: .25rem .75rem; border-radius: .5rem; color: var(--ld-sub); font-size: .875rem; }
+.ld-app-side span { display: flex; align-items: center; gap: .5rem; padding: .25rem .75rem; border-radius: .5rem; color: var(--ld-sub); font-size: .875rem; }
 .ld-app-side span.on { background: #fff; color: var(--ld-ink); font-weight: 500; box-shadow: 0 0 0 1px var(--ld-line); }
 .ld-app-brand { display: flex; align-items: center; gap: .5rem; padding: .25rem .75rem 1rem; font-weight: 700; color: var(--ld-ink); }
 .ld-app-main { min-width: 0; padding: 1rem; }
@@ -154,6 +166,11 @@ tr.is-draft td { background: #fffaf0; }
 .ld-app-stats small { display: block; color: var(--ld-sub); font-size: .75rem; line-height: 1.5; }
 .ld-app-stats b { display: block; font-size: 1.125rem; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .ld-app-stats i { font-style: normal; font-size: .75rem; font-weight: 400; margin-left: .125rem; }
+.ld-ico { flex: none; color: var(--ld-sub); }
+.ld-app-side span.on .ld-ico { color: var(--ld-accent); }
+.ld-name { display: flex; align-items: center; gap: .5rem; }
+.ld-av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--ld-tint); color: var(--ld-accent-strong); font-style: normal; font-size: .75rem; font-weight: 700; line-height: 1; }
+.ld-app-hot .ld-av { background: #fff; color: var(--ld-warn); }
 .ld-accent-text { color: var(--ld-accent) !important; }
 .ld-app-table { border: 1px solid var(--ld-line); border-radius: .75rem; overflow: hidden; }
 .ld-app-row { display: grid; grid-template-columns: 1.2fr .6fr 1fr 1fr; gap: .5rem; align-items: center; padding: .5rem .75rem; border-top: 1px solid var(--ld-line); font-size: .875rem; }
@@ -238,7 +255,7 @@ tr.is-draft td { background: #fffaf0; }
 .ld-priceleft, .ld-priceright { padding: 1.5rem; min-width: 0; }
 .ld-priceleft { border-bottom: 1px solid var(--ld-line); }
 .ld-priceleft p { margin-bottom: 1rem; }
-.ld-pricenum { margin: 0 0 .5rem !important; font-size: 3rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ld-pricenum { white-space: nowrap; margin: 0 0 .5rem !important; font-size: 3rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ld-yen { font-size: 1.25rem; font-weight: 500; letter-spacing: 0; color: var(--ld-sub); }
 .ld-pricetrial { display: inline-block; margin-bottom: 1rem; padding: 0 .75rem; border-radius: 999px; background: var(--ld-tint); color: var(--ld-accent-strong); font-weight: 700; }
 .ld-priceleft .ld-btn { margin: .5rem 0 0; width: 100%; }
@@ -272,18 +289,23 @@ tr.is-draft td { background: #fffaf0; }
 .ld-faq details { border-top: 1px solid var(--ld-line); }
 .ld-faq summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 44px; padding: 1rem 0; font-weight: 500; cursor: pointer; list-style: none; }
 .ld-faq summary::-webkit-details-marker { display: none; }
-.ld-faq summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border-right: 2px solid var(--ld-sub); border-bottom: 2px solid var(--ld-sub); transform: rotate(45deg); transition: transform .15s; }
-.ld-faq details[open] summary::after { transform: rotate(-135deg); }
+.ld-faq summary::after { content: ""; flex: none; box-sizing: border-box; width: .875rem; height: .875rem; margin: 0 .25rem .25rem .5rem; border-right: 3px solid var(--ld-ink); border-bottom: 3px solid var(--ld-ink); transform: rotate(45deg); transition: transform .15s; }
+.ld-faq summary:hover::after { border-color: var(--ld-accent); }
+.ld-faq details[open] summary::after { margin: .25rem .25rem 0 .5rem; transform: rotate(-135deg); }
 .ld-faq details p { margin: 0 0 1rem; }
 
 /* 最終CTA・フッター */
-.ld-final { padding: 4rem 0; text-align: center; }
-.ld .ld-final h2 { margin-bottom: 1rem; }
-.ld-final p { margin-bottom: 2rem; color: var(--ld-sub); }
-.ld-footer { border-top: 1px solid var(--ld-line); padding: 3rem 0; background: #fff; }
+.ld-final { padding: 4rem 0; text-align: center; background: var(--ld-ink); color: #fff; }
+.ld .ld-final h2 { margin-bottom: 1rem; color: #fff; }
+.ld-final p { margin-bottom: 2rem; color: #c5d3e3; }
+.ld .ld-btn-onDark { background: #5cc4e4; border-color: #5cc4e4; color: var(--ld-ink); }
+.ld .ld-btn-onDark:hover { background: #8fdcf2; border-color: #8fdcf2; color: var(--ld-ink); }
+.ld .ld-final a:focus-visible { outline-color: #8fdcf2; }
+.ld-footer { padding: 3rem 0; background: #fff; }
 .ld-footer-in { display: flex; flex-direction: column; gap: 1.5rem; }
 .ld-footer p { margin: 0 0 .25rem; overflow-wrap: anywhere; }
 .ld-footnav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-content: flex-start; }
+.ld-disclaimer { margin: 2rem 0 0 !important; padding-top: 1.5rem; border-top: 1px solid var(--ld-line); font-size: .875rem; line-height: 1.7; color: var(--ld-sub); }
 .ld-footnav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
 
 /* 動き: 控えめに（スクロールでのフェードイン／浮遊カードの出現）。reduced-motion では無効 */
@@ -302,12 +324,13 @@ tr.is-draft td { background: #fffaf0; }
   .ld h1 { font-size: 2.25rem; }
   .ld h2 { font-size: 1.875rem; }
   .ld-hide-sm { display: inline; }
+  .ld-facts { flex-direction: row; }
   .ld-header { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(1.4) blur(12px); }
   .ld .ld-navlink { font-size: 1rem; padding: 0 1rem; }
   .ld .ld-btn-sm { font-size: 1rem; }
   .ld-hero { padding-top: 4rem; }
   .ld-actions { flex-direction: row; justify-content: center; max-width: none; }
-  .ld-stage-clip { padding: 1.5rem 1.5rem 0; max-height: 28rem; }
+  .ld-stage-clip { padding: 1.5rem 1.5rem 0; }
   .ld-app-main { padding: 1.5rem; }
   .ld-app-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ld-app-stats div:nth-child(3) { display: block; }
@@ -344,14 +367,14 @@ tr.is-draft td { background: #fffaf0; }
   .ld-hero { padding-top: 6rem; }
   .ld-lead { font-size: 1.125rem; }
   .ld-stage-wrap { margin-top: 4rem; }
-  .ld-stage-clip { max-height: 32rem; padding: 2rem 2rem 0; }
-  .ld-app { grid-template-columns: 11.5rem minmax(0, 1fr); min-height: 36rem; }
+  .ld-stage-clip { padding: 2rem 2rem 0; }
+  .ld-app { grid-template-columns: 11.5rem minmax(0, 1fr); }
   .ld-app-side { display: flex; }
   .ld-app-main { padding: 1.5rem 2rem; }
   .ld-app-stats b { font-size: 1.5rem; }
   .ld-float { position: absolute; width: 17rem; margin: 0; }
   .ld-float-a { right: 0; top: 7rem; }
-  .ld-float-b { left: 0; bottom: 6rem; }
+  .ld-float-b { left: 0; bottom: 3rem; }
   .ld-worry { grid-template-columns: 12rem minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; padding: 2rem 0; }
   .ld .ld-big { font-size: 2.25rem; }
   .ld-tabpanel { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4rem; }

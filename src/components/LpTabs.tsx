@@ -5,7 +5,7 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 export interface LpTab {
   id: string;
   label: string;
-  title: string;
+  title: ReactNode;
   body: ReactNode;
   visual: ReactNode;
 }
