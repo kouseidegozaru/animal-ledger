@@ -5,7 +5,7 @@ import { supabaseEnv } from "@/lib/supabase/env";
 import { TrackedLink } from "@/components/Tracked";
 import { J } from "@/components/Jp";
 import { LpTabs } from "@/components/LpTabs";
-import { CheckIcon, ExportMock, HeroMock, LogoMark, RecordMock, ReportMock } from "@/components/LpMocks";
+import { CheckIcon, ExportMock, HeroMock, LogoMark, Monitor, PhoneMock, RecordMock, ReportMock } from "@/components/LpMocks";
 import { ENV_TRADER_URL, LEGAL_DOCS, OPERATOR, PRICE_LABEL, SITE_NAME, TRIAL_DAYS } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -194,12 +194,9 @@ export default async function LandingPage() {
               )}
             </div>
             <div className="ld-hero-visual">
-              <div className="ld-browser">
-                <div className="ld-browser-bar" aria-hidden="true">
-                  <span className="ld-browser-dots"><i /><i /><i /></span>
-                  <span className="ld-browser-url">animal-ledger.app</span>
-                </div>
-                <HeroMock />
+              <div className="ld-devices">
+                <Monitor><HeroMock /></Monitor>
+                <PhoneMock />
               </div>
               <p className="ld-caption">画面イメージ（表示は架空のデータです）</p>
             </div>

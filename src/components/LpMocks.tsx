@@ -1,5 +1,6 @@
 // LP 用の実UI再構築（画像ではなく HTML/CSS）。表示は架空のデータで、装飾扱い（aria-hidden）。
 // スタイルは globals.css の `.ld` スコープ。
+import type { ReactNode } from "react";
 
 /** 台帳（罫線）と肉球を抽象化したマーク。絵文字は使わない */
 export function LogoMark() {
@@ -133,6 +134,41 @@ export function ExportMock() {
         <div><span>12/08 10:12</span><span>取引記録を確定</span></div>
         <div><span>12/05 16:40</span><span>繁殖記録を作成</span></div>
         <div><span>12/01 09:03</span><span>日次記録を作成</span></div>
+      </div>
+    </div>
+  );
+}
+
+/** PCモニターの枠（ベゼル＋スタンド）。中身は画面として表示する */
+export function Monitor({ children }: { children: ReactNode }) {
+  return (
+    <div className="ld-monitor-wrap">
+      <div className="ld-monitor">
+        <div className="ld-monitor-screen">{children}</div>
+      </div>
+      <div className="ld-monitor-neck" aria-hidden="true" />
+      <div className="ld-monitor-base" aria-hidden="true" />
+    </div>
+  );
+}
+
+/** スマホ画面（日次記録の簡易表示） */
+export function PhoneMock() {
+  return (
+    <div className="ld-phone" aria-hidden="true">
+      <div className="ld-phone-screen">
+        <div className="ld-phone-head"><LogoMark />どうぶつ台帳</div>
+        <p className="ld-phone-title">日次記録</p>
+        <div className="ld-phone-card">
+          <small>今日の記録</small>
+          <b>12<i>件</i></b>
+        </div>
+        <ul className="ld-phone-list">
+          <li><span>清掃・消毒</span><i className="ld-pill">確定</i></li>
+          <li><span>巡回確認</span><i className="ld-pill">確定</i></li>
+          <li><span>預かり開始</span><i className="ld-pill ld-pill-warn">下書き</i></li>
+        </ul>
+        <span className="ld-phone-btn">記録する</span>
       </div>
     </div>
   );

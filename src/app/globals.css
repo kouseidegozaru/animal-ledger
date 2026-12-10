@@ -120,17 +120,17 @@ tr.is-draft td { background: #fffaf0; }
 /* ヘッダー */
 .ld-header { background: #fff; border-bottom: 1px solid var(--ld-line); }
 .ld-header-in { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 0 .75rem; min-height: 4rem; }
-.ld .ld-brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--ld-ink); font-weight: 700; font-size: 1rem; text-decoration: none; min-height: 44px; margin: 0; }
+.ld .ld-brand { display: inline-flex; white-space: nowrap; align-items: center; gap: .5rem; color: var(--ld-ink); font-weight: 700; font-size: 1rem; text-decoration: none; min-height: 44px; margin: 0; }
 .ld-mark { color: var(--ld-accent); flex: none; border-radius: 8px; }
 .ld-nav { display: flex; align-items: center; gap: .5rem; }
-.ld .ld-navlink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .5rem; color: var(--ld-ink); font-size: .875rem; font-weight: 500; text-decoration: none; }
+.ld .ld-navlink { display: inline-flex; white-space: nowrap; align-items: center; min-height: 44px; padding: 0 .5rem; color: var(--ld-ink); font-size: .875rem; font-weight: 500; text-decoration: none; }
 .ld .ld-navlink:hover { text-decoration: underline; }
 .ld-hide-sm { display: none; }
 
 /* ボタン（ピル型はボタンだけ） */
 .ld .ld-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.75rem; border-radius: 999px; border: 1px solid var(--ld-accent); background: var(--ld-accent); color: #fff; font-size: 1rem; font-weight: 700; line-height: 1.4; text-decoration: none; text-align: center; transition: background-color .15s; }
 .ld .ld-btn:hover { background: var(--ld-accent-strong); border-color: var(--ld-accent-strong); }
-.ld .ld-btn-sm { min-height: 2.75rem; padding: 0 1.25rem; font-size: .875rem; }
+.ld .ld-btn-sm { min-height: 2.75rem; padding: 0 1rem; font-size: .8125rem; white-space: nowrap; }
 .ld .ld-btn-lg { min-height: 3.75rem; padding: 0 2.25rem; font-size: 1.0625rem; }
 .ld .ld-btn-white { background: #fff; border-color: #fff; color: var(--ld-ink); }
 .ld .ld-btn-white:hover { background: var(--ld-tint); border-color: var(--ld-tint); color: var(--ld-ink); }
@@ -154,17 +154,31 @@ tr.is-draft td { background: #fffaf0; }
 
 /* 実UI再構築（ヒーロー・タブ共通） */
 .ld-app { display: grid; grid-template-columns: minmax(0, 1fr); background: #fff; color: var(--ld-ink); border: 1px solid var(--ld-line); border-radius: .5rem; overflow: hidden; font-size: .875rem; line-height: 1.55; }
-.ld-hero .ld-browser { border: 0; box-shadow: 0 .25rem 1rem rgb(0 0 0 / .16); }
-/* PCブラウザの画面として見せる枠 */
-.ld-browser { background: #fff; border: 1px solid var(--ld-line); border-radius: .625rem; overflow: hidden; }
-.ld-browser-bar { display: flex; align-items: center; gap: .75rem; padding: .5rem .75rem; background: #eef1f1; border-bottom: 1px solid var(--ld-line); }
-.ld-browser-dots { display: inline-flex; gap: .375rem; flex: none; }
-.ld-browser-dots i { width: .625rem; height: .625rem; border-radius: 999px; background: #c9d1d1; }
-.ld-browser-dots i:first-child { background: #e0655f; }
-.ld-browser-dots i:nth-child(2) { background: #e8b93e; }
-.ld-browser-dots i:nth-child(3) { background: #57ab5a; }
-.ld-browser-url { flex: 1; max-width: 22rem; margin: 0 auto; padding: .125rem .75rem; border-radius: .375rem; background: #fff; color: var(--ld-note); font-size: .75rem; line-height: 1.6; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ld-browser .ld-app, .ld-browser .ld-panel { border: 0; border-radius: 0; }
+/* PCモニター＋スマホの実機枠 */
+.ld-devices { position: relative; padding: 0 1.5rem 2.75rem 0; }
+.ld-monitor-wrap { position: relative; }
+.ld-monitor { background: #1d1f21; border-radius: .75rem; padding: .625rem .625rem 1.375rem; box-shadow: 0 .75rem 2rem rgb(0 0 0 / .28); }
+.ld-monitor-screen { background: #fff; border-radius: .25rem; overflow: hidden; }
+.ld-monitor-neck { width: 4.5rem; height: 1.75rem; margin: 0 auto; background: linear-gradient(#3a3d40, #26282b); clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+.ld-monitor-base { width: 11rem; max-width: 60%; height: .625rem; margin: 0 auto; border-radius: 999px; background: #26282b; box-shadow: 0 .25rem .75rem rgb(0 0 0 / .25); }
+.ld-browser .ld-app, .ld-monitor-screen .ld-app, .ld-monitor-screen .ld-panel { border: 0; border-radius: 0; }
+.ld-phone { position: absolute; right: 0; bottom: 0; width: 7.25rem; background: #1d1f21; border-radius: 1.375rem; padding: .375rem; box-shadow: 0 .75rem 1.75rem rgb(0 0 0 / .32); }
+.ld-phone-screen { position: relative; background: #fff; color: var(--ld-ink); border-radius: 1.0625rem; overflow: hidden; padding: 1.125rem .625rem .75rem; font-size: .75rem; line-height: 1.5; }
+.ld-phone-screen::before { content: ""; position: absolute; top: .375rem; left: 50%; transform: translateX(-50%); width: 2.25rem; height: .3125rem; border-radius: 999px; background: #1d1f21; }
+.ld-phone-head { display: flex; align-items: center; gap: .3125rem; font-weight: 700; font-size: .75rem; }
+.ld-phone-head .ld-mark { width: 1.125rem; height: 1.125rem; border-radius: .3125rem; }
+.ld-phone-title { margin: .625rem 0 .375rem !important; font-size: .875rem; font-weight: 700; }
+.ld-phone-card { border: 1px solid var(--ld-line); border-radius: .5rem; padding: .375rem .5rem; }
+.ld-phone-card small { display: block; color: var(--ld-note); font-size: .625rem; }
+.ld-phone-card b { font-size: 1.125rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.ld-phone-card i { font-style: normal; font-size: .625rem; font-weight: 400; }
+.ld-phone-list { margin-top: .5rem !important; border-top: 1px solid var(--ld-line); }
+.ld-phone-list li { display: flex; justify-content: space-between; align-items: center; gap: .25rem; padding: .3125rem 0; border-bottom: 1px solid var(--ld-line); }
+.ld-phone-btn { display: block; margin-top: .625rem; padding: .4375rem 0; border-radius: 999px; background: var(--ld-accent); color: #fff; font-weight: 700; text-align: center; }
+@media (min-width: 900px) {
+  .ld-devices { padding: 0 2.25rem 3.25rem 0; }
+  .ld-phone { width: 8.75rem; }
+}
 .ld-app-side { display: none; flex-direction: column; gap: .125rem; padding: 1rem .75rem; background: var(--ld-soft); border-right: 1px solid var(--ld-line); }
 .ld-app-side span { display: flex; align-items: center; gap: .5rem; padding: .375rem .75rem; border-radius: .375rem; color: var(--ld-sub); font-size: .875rem; }
 .ld-app-side span.on { background: var(--ld-tint); color: var(--ld-accent-strong); font-weight: 700; }
@@ -346,12 +360,14 @@ tr.is-draft td { background: #fffaf0; }
 
 @media (min-width: 900px) {
   .ld-wrap { padding: 0 2rem; }
+  .ld-hero .ld-app-side { display: none; }
   .ld-section { padding: 5rem 0; }
   .ld-final { padding: 5rem 0; }
   .ld-hero-in { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem; padding-top: 5rem; }
   .ld-hero h1 { font-size: 3.25rem; }
   .ld-hero-sub { font-size: 1.0625rem; }
   .ld-app { grid-template-columns: 10.5rem minmax(0, 1fr); }
+  .ld-hero .ld-app { grid-template-columns: minmax(0, 1fr); }
   .ld-app-side { display: flex; }
   .ld-worry { grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; padding: 1.5rem 0; }
   .ld .ld-big { font-size: 2.25rem; }
@@ -362,3 +378,8 @@ tr.is-draft td { background: #fffaf0; }
   .ld-priceleft .ld-btn { width: auto; }
   .ld-trustgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.ld-hero .ld-app-side { display: none; }
+.ld-app-stats small, .ld-name { white-space: nowrap; }
+.ld-phone-head { white-space: nowrap; }
+.ld-phone-list li span { white-space: nowrap; }

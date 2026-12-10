@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Monitor } from "@/components/LpMocks";
 
 export interface LpTab {
   id: string;
@@ -67,13 +68,7 @@ export function LpTabs({ tabs }: { tabs: LpTab[] }) {
             {t.body}
           </div>
           <div className="ld-tabvisual">
-            <div className="ld-browser">
-              <div className="ld-browser-bar" aria-hidden="true">
-                <span className="ld-browser-dots"><i /><i /><i /></span>
-                <span className="ld-browser-url">animal-ledger.app</span>
-              </div>
-              {t.visual}
-            </div>
+<Monitor>{t.visual}</Monitor>
           </div>
         </div>
       ))}
