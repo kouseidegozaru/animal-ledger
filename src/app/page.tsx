@@ -92,8 +92,21 @@ const FAQ = [
   ["無料期間中にカードを登録しないとどうなりますか？", `登録日から${TRIAL_DAYS}日間は無料です。カードを登録しなければ課金されず、期間の終了後は閲覧のみになります。`],
 ];
 
+/** 次の定期報告の締切（毎年5月30日・前年度分）までの残り日数。日本時間で計算する */
+function reportDeadline(): { days: number; label: string } {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const today = Date.UTC(get("year"), get("month") - 1, get("day"));
+  let year = get("year");
+  let deadline = Date.UTC(year, 4, 30); // 5月30日
+  if (today > deadline) { year += 1; deadline = Date.UTC(year, 4, 30); }
+  const days = Math.round((deadline - today) / 86_400_000);
+  return { days, label: `${year}年5月30日` };
+}
+
 export default async function LandingPage() {
   const signedIn = await isSignedIn();
+  const dl = reportDeadline();
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -117,6 +130,11 @@ export default async function LandingPage() {
         </div>
       </header>
       <main className="lp">
+        <p className="lp-deadline">
+          {dl.days === 0
+            ? `本日 ${dl.label} は定期報告の締切日です（前年度分）。`
+            : `次回の定期報告の締切（${dl.label}）まであと ${dl.days} 日です。日々の記録から集計できます。`}
+        </p>
         <section className="lp-hero">
           <h1>第一種動物取扱業者の台帳記録と定期報告を、ひとつのアプリで</h1>
           <p className="lead">
