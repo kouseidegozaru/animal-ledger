@@ -1,107 +1,109 @@
-# ecosystem-engineering
+# どうぶつ台帳（Animal Ledger）v0.1
 
-A zero-dependency Python reference implementation of *ecosystem engineering*: designing, evaluating and — with human approval — evolving multi-agent systems.
-Standard library only, no LLM or API key required (agent "brains" are pluggable; the default is deterministic and rule-based).
+第一種動物取扱業者（保管＝ペットホテル／トリミング／ペットシッター、販売、貸出し、展示、訓練、譲受飼養、ブリーダー）向けの、
+**動物愛護管理法に基づく法定記録台帳** Web アプリです。予約システムとは競合せず、「法定台帳＋定期報告集計＋繁殖アラート＋立入出力」に特化しています。
 
-## これは何か
+> ⚠ **法令に関する注意**: 本サービスは記録・集計の支援ツールであり、**法的助言ではありません**。
+> 保存年限（5年）、定期報告の期限（毎年5月30日）、犬の生涯出産回数の上限（6回）、交配年齢の警告などの数値・期限は、
+> **最終確認を必ず自治体・環境省の最新案内で行ってください**。同じ注意書きは全画面のフッタにも表示されます。
 
-複数のAIエージェントが共有の環境を介して相互作用し、その結果としてルールも変わりうる系を、**壊れずに運用し、改善し続ける**ための設計を、実際に動くコードにしたものです。設計の全体は [`docs/ecosystem-engineering-design.md`](docs/ecosystem-engineering-design.md) にあり、本リポジトリはその Phase 0〜1 を中心に、Phase 2〜4 の骨格まで実装しています。
+製品仕様の正本は [`docs/product/spec.md`](docs/product/spec.md) です。
 
-### 設計思想（要約）
+## 技術構成
 
-- **大原則**：最終判断と、外部へ影響がある行動（外部送信・課金・公開・削除・権限変更）の承認は、常に人間が持つ。エージェントは「提案・準備・下ごしらえ」まで。この原則は進化の対象外。
-- **1エージェント1責任**：実行と検証、記憶と検証を分け、Contract（契約）違反は例外で弾く。
-- **所有権モデル**：共有状態は所有者だけが直接書ける。他者は「書き込み要求」を出し、所有者が拒否する権利を持つ。違反は検知して監査に残す。
-- **監督者は正解を出さない**：振り分け・停止・エスカレーションだけ。内容を見られないようコード構造で制限している（`Envelope` に payload がない）。
-- **失敗の既定は保守的**：不明なら送らない、未検証を検証済みにしない、承認の応答がなければ送らない（期限切れ＝不承認）。
-- **評価は Phase 0 から**：ゴールデンセットで正答率・根拠の正確さ・完了時間・再試行・人間の修正回数を測り、ガードレールで Goodhart 化を牽制する。
-- **進化は承認付き**：権限・外部送信の承認・監査・停止条件・評価基準は不変領域。可変領域でも 提案 → 小規模実験 → 評価 → 承認 → 適用 → ロールバック を踏む。
+- **Next.js 16**（App Router + TypeScript、サーバコンポーネント／サーバアクション中心）— Vercel にデプロイする想定
+- **Supabase**（Postgres + Auth（メール）+ RLS）— `@supabase/supabase-js` / `@supabase/ssr`
+- パッケージマネージャ: **pnpm**、テスト: **vitest**
+- 業務ロジックは TypeScript のエージェント層 [`src/lib/agents/`](src/lib/agents)（下記）
 
-### ハーネス → ループ → グラフ → エコシステム
-
-| 段階 | 何を足すか | 本実装での位置 |
-|---|---|---|
-| ハーネス | 1体のエージェントを道具・権限・ログで囲う | `agent.py`（Identity / Capability / Contract / State）、`governance.py` |
-| ループ | 観測→判断→行動の反復と、その上限 | `bus.py` の再試行・タイムアウト、`orchestration.LoopDetector` |
-| グラフ | 複数エージェントを固定の流れで繋ぐ | `agents.py` の4体＋`system.py` のパイプライン（Phase 1） |
-| エコシステム | 共有環境・間接協調・権限分離・進化 | `environment.py`、`stigmergy.py`、`memory.py`、`evolution.py` |
-
-エコシステムと呼べる条件（独立判断・間接影響・ルールの変化）は、それぞれ Contract で「断れる」こと、共有状態と痕跡を介した協調、承認付きの進化手順で担保しています（設計書 2.2）。
-
-## テンプレートとして使う
-
-このリポジトリは **Template repository** です。**Use this template → Create a new repository** で、履歴を引き継がずに中身だけをコピーした自分のリポジトリを作れます。
+## 起動方法
 
 ```bash
-gh repo create my-ecosystem --template kouseidegozaru/ecosystem-engineering --public --clone
+pnpm install
+cp .env.example .env.local        # Supabase の値を設定（下記）
+# Supabase の SQL エディタ等で supabase/migrations/0001_init.sql を適用
+pnpm dev                          # http://localhost:3000
 ```
 
-自分のプロジェクトにする手順とチェックリストは [`docs/template-guide.md`](docs/template-guide.md)、最初に書き換える場所の見本は [`examples/inquiry_reply/`](examples/inquiry_reply/) にあります。
-
-## 構成
-
-```
-ecosystem_engineering/   中核ライブラリ（下表）
-examples/inquiry_reply/  スターター例：公開APIだけで4体を駆動する単体スクリプト
-tests/                   中核の検証（失敗系を含む）
-docs/                    設計書とテンプレートガイド
-```
-
-`ecosystem_engineering/` 配下。各モジュールの docstring に対応する設計書の章を書いています。
-
-| モジュール | 内容 | 設計書 |
-|---|---|---|
-| `agent.py` | Identity / Capability / Contract / State、ライフサイクル、`Brain` プロトコル | 3.1, 4.1 |
-| `environment.py` | バージョン付き共有状態、所有権表、書き込み要求、違反検知 | 3.2, 3.4 |
-| `stigmergy.py` | 痕跡の種類・強度・減衰・強化 | 3.3 |
-| `messages.py` / `bus.py` | Command / Event / Query、冪等性、タイムアウト、再試行（最大3回）、デッドレター | 5, 6 |
-| `orchestration.py` | Router、Scheduler、Supervisor、ループ検知、サーキットブレーカー、タスク状態 | 4.2, 8, 11 |
-| `memory.py` | エピソード／意味／手続きの3層記憶、忘却、矛盾解決 | 4.3 |
-| `governance.py` | 権限チェック、追記専用の監査ログ（ハッシュ連鎖）、承認ゲート、外部行動ゲート、停止条件 | 4.4, 1.1 |
-| `evaluation.py` / `golden.py` | ゴールデンセット（15件）によるオフライン評価 | 9 |
-| `evolution.py` | 不変／可変の定義、`EvolutionProposal` の状態遷移、ロールバック | 10 |
-| `agents.py` / `brains.py` / `system.py` | 受付・調査・検証・記憶の4体、ルールベースの頭脳、全体の配線 | 14 |
-| `knowledge.py` / `adapters.py` | デモ用のモック文書コーパス、モックメーラー（実送信なし） | 14 |
-| `cli.py` | `demo` / `eval` / `evolution` | 14 |
-
-エージェントの頭脳は `agent.Brain`（`think(skill, payload) -> dict`）を満たせば差し替えられます。同梱の `RuleBasedBrain` はAPIキー不要で決定的です。特定のモデルやフレームワークには依存しません。
-
-## クイックスタート
-
-必要なのは Python 3.12 のみです（`pip install` 不要）。
+サンプルデータ（架空）を入れる場合:
 
 ```bash
-# 1タスクを流し、承認待ちで停止する（メールは未送信）
-python -m ecosystem_engineering demo
-
-# 承認 → 送信（モック）→ 記憶 → 完了まで進める
-python -m ecosystem_engineering demo --approve
-
-# 却下して終了する／別の問い合わせで試す
-python -m ecosystem_engineering demo --reject
-python -m ecosystem_engineering demo --approve --question "AquaPure Miniの対応OSを教えてください。"
-
-# ゴールデンセットでオフライン評価（--json で完全なレポート）
-python -m ecosystem_engineering eval
-
-# 進化の骨格（不変領域の自動拒否・承認・ロールバック）
-python -m ecosystem_engineering evolution
+# .env.local の値を環境に読み込んだ上で（Node 22.18+ / 24 が必要）
+pnpm seed
 ```
 
-題材は設計書14と同じ「製品仕様の問い合わせへの回答メール作成」です。受付 → 調査 → 検証 → 回答案 → 回答案の検証 → **承認依頼（ここで停止）** と進み、人間が承認して初めて送信ゲートが動きます。送信は「送信したことにする」モックで、実際には何も送りません。承認は対話入力ではなく引数で再現できます。
+`scripts/seed.mjs` は service role key でデモ用 Auth ユーザー＋事業所＋各台帳のサンプルを作成します（冪等）。
+デモユーザーのパスワードは `SEED_DEMO_PASSWORD` で指定でき、未指定なら生成して一度だけ表示します。
+`audit_logs` は追記専用のため、やり直す場合は新しいプロジェクト／ユーザーを使ってください。
 
-### テスト
+その他のコマンド: `pnpm build` / `pnpm typecheck`（`tsc --noEmit`）/ `pnpm test`（vitest）
+
+### 環境変数
+
+| 名前 | 用途 |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase プロジェクト URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key（ブラウザに出てよい鍵。権限は RLS で制限） |
+| `SUPABASE_SERVICE_ROLE_KEY` | **サーバ専用**。シードスクリプトのみで使用（アプリ本体は使わない）。コミット・公開しない |
+| `NEXT_PUBLIC_SITE_URL`（任意） | 確認メールのリンク先。未設定なら request の origin |
+| `SEED_DEMO_EMAIL` / `SEED_DEMO_PASSWORD`（任意） | シードのデモユーザー |
+
+ビルド時に Supabase へは接続しません。ダミー値（または未設定）でも `pnpm build` と型チェックが通ります。
+`.env.local` 等の実値はコミットしません（`.gitignore` 済み）。
+
+Supabase Auth の「確認メール」を有効にしている場合、Redirect URLs に `<サイトURL>/auth/callback` を追加してください。
+
+## 画面一覧
+
+| パス | 内容 |
+|---|---|
+| `/login` `/signup` | Supabase Auth（メール）。未ログインは全画面から `/login` へ（`src/proxy.ts`。Next.js 16 で middleware が proxy に改名） |
+| `/` | ダッシュボード: 今日の日次記録の有無、繁殖警告、定期報告期限（5/30）までの日数、下書き件数、最近の記録 |
+| `/settings` | 事業所設定（事業所名、登録番号、都道府県、業種、動物取扱責任者） |
+| `/animals` | 個体台帳（一覧・登録・編集） |
+| `/care-records` | 取引・保管記録（一覧・登録・編集、保存期限＝記録日+5年を自動付与） |
+| `/daily-logs` | 日次記録（清掃・消毒・巡回確認） |
+| `/breeding` | 繁殖台帳（母個体ごとの生涯出産回数、犬の上限6回・交配年齢・帝王切開の警告） |
+| `/reports` | 定期報告集計（年度指定、区分×種の頭数・取引件数、CSV）。「提出済みにする」は `/reports/confirm` の確認画面（承認ゲート）を通す |
+| `/inspection` | 立入出力（期間指定、全台帳 CSV 一括出力＋印刷用表示） |
+| `/audit` | 監査ログ閲覧（ハッシュ連鎖の検証結果つき） |
+
+## エージェント層（ecosystem-engineering の原則の移植）
+
+`src/lib/agents/` に、1責任ずつのエージェントを置き、各ファイル冒頭に **Contract**（責任・入出力・してはいけないこと）を明記しています。
+
+| エージェント | 責任 |
+|---|---|
+| `intake.ts` 受付 | 入力の正規化（全角→半角、日付、空→null）と下書きの作成。確定はしない |
+| `validation.ts` 検証 | 必須項目・日付整合・保存年限(5年)。**検証を通らない記録は「下書き」止まりで、確定台帳・集計に混ざらない**（DB も CHECK 制約で保証） |
+| `breeding-guard.ts` 繁殖ガード | 犬の生涯出産回数上限6回、交配年齢、帝王切開の証明書の警告。警告のみで保存は妨げない |
+| `report.ts` 定期報告 | 年度集計・CSV・期限計算。**提出済み化は承認ゲート**（下記） |
+| `audit.ts` 監査 | 作成・変更・確定を `audit_logs` に追記。`sha256(prev_hash + 本文)` のハッシュ連鎖 |
+
+**承認ゲート**: 定期報告を「提出済み」にするには、`requestSubmission → grantApproval（確認画面のチェック＋表示した集計の digest が一致）→ finalizeSubmission`
+を必ず通ります。承認なし・偽造した承認・承認後に集計が変わった場合は `ApprovalRequiredError` で拒否され、ストアは呼ばれません
+（`src/lib/agents/report.test.ts`）。DB 側でも、`report_submissions` を `submitted` にできるのは SQL 関数 `submit_report_confirmed()` だけで、
+RLS により直接の UPDATE/INSERT は `draft` のみ、`submitted` 後は変更不可です。
+
+**所有権と RLS**（`supabase/migrations/0001_init.sql`）: 全テーブルで RLS 有効。`businesses.owner_id = auth.uid()` が所有者で、子テーブルは
+`business_id` 経由で所有者のみ参照・追加・更新できます。台帳テーブルに DELETE ポリシーは無く（v0.1 では削除不可）、
+`audit_logs` は SELECT/INSERT のみ＋トリガで UPDATE/DELETE/TRUNCATE を拒否、`(business_id, prev_hash)` の一意制約で連鎖は一本道です。
+
+## ecosystem-engineering との関係
+
+このリポジトリは [ecosystem-engineering](docs/ecosystem-engineering-readme.md) テンプレートから作成しました。
+中核 Python パッケージ `ecosystem_engineering/`・設計書（`docs/ecosystem-engineering-design.md`）・既存テストは**変更せず参考実装として残しています**。
+その設計原則（1エージェント1責任と Contract、所有権モデル、追記専用の監査、外部へ影響する行動の人間承認、失敗の既定は保守的）を、
+TypeScript 側のエージェント層と Supabase（RLS・監査ログ・承認ゲート）に移植したものがこの製品です。
 
 ```bash
-python -m unittest discover -s tests -v
+python3 -m unittest discover -s tests     # 既存 Python テスト（163件）
+python3 -m ecosystem_engineering eval     # ゴールデンセット評価
 ```
 
-失敗系（ループ検知、タイムアウト、冪等性、権限外書き込みの拒否、承認なし外部送信の拒否、不変領域への進化提案の拒否、記憶の期限切れ忘却、痕跡の減衰）を含みます。
+## 今後（v0.1 の範囲外）
 
-## 設計書
-
-[`docs/ecosystem-engineering-design.md`](docs/ecosystem-engineering-design.md) ／ テンプレートの使い方は [`docs/template-guide.md`](docs/template-guide.md)
-
-## ライセンス
-
-[MIT](LICENSE)
+- **課金**（想定月額980円）の導入 — ユーザーの承認事項
+- **マルチテナントの本格運用**（招待・権限管理、1ユーザー複数事業所など。v0.1 は 1ユーザー=1事業所）
+- 記録の削除（承認ゲート付きの完全削除）、提出済み報告の取り消し、日次記録・繁殖記録の編集画面
+- 自治体様式での報告書出力、定期バックアップ機能

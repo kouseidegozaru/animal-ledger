@@ -1,0 +1,44 @@
+import { requireLedger } from "@/lib/ledger/context";
+import { loadReportSummary, loadSubmission, parseYear } from "@/lib/ledger/queries";
+import { nextReportDeadline } from "@/lib/agents/report";
+import { todayJst } from "@/lib/dates";
+import { LinkButton, PageHeader } from "@/components/ui";
+import SummaryTable from "./SummaryTable";
+
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ year?: string; submitted?: string }> }) {
+  const ctx = await requireLedger();
+  const sp = await searchParams;
+  const deadline = nextReportDeadline(todayJst());
+  const year = parseYear(sp.year, deadline.fiscalYear);
+  const [summary, submission] = await Promise.all([loadReportSummary(ctx, year), loadSubmission(ctx, year)]);
+  const years = Array.from({ length: 6 }, (_, i) => deadline.fiscalYear + 1 - i);
+  return (
+    <>
+      <PageHeader title="定期報告集計" desc="年度（4/1〜翌3/31）の確定済み記録から、区分・種ごとの頭数と取引件数を集計します。" />
+      <form className="card actions" method="get">
+        <label htmlFor="year"><strong>年度</strong></label>
+        <select id="year" name="year" defaultValue={String(year)} style={{ width: "auto" }}>
+          {years.map((y) => <option key={y} value={y}>{y}年度（{y}/4/1〜{y + 1}/3/31）</option>)}
+        </select>
+        <button className="btn secondary" type="submit">表示</button>
+      </form>
+      {sp.submitted && <div className="notice ok">{year}年度の定期報告を「提出済み」にしました（監査ログに記録済み）。</div>}
+      <div className="card">
+        <h2>{year}年度の集計</h2>
+        {summary.draftCount > 0 && (
+          <div className="notice warn">この年度に<strong>下書き{summary.draftCount}件</strong>があります。下書きは集計に含まれません。「取引・保管」で不備を解消してください。</div>
+        )}
+        <SummaryTable summary={summary} />
+        <div className="actions" style={{ marginTop: "1rem" }}>
+          <a className="btn secondary" href={`/reports/csv?year=${year}`}>CSV を出力</a>
+          {submission?.status === "submitted" ? (
+            <span className="badge ok">提出済み {submission.confirmed_at?.slice(0, 10)}</span>
+          ) : (
+            <LinkButton href={`/reports/confirm?year=${year}`}>提出済みにする（確認画面へ）</LinkButton>
+          )}
+        </div>
+        <p className="muted">この画面は集計の準備までです。自治体への実際の報告は、各自治体の指定の方法で行ってください。期限: 毎年5月30日（最終確認は自治体・環境省の最新案内で）。</p>
+      </div>
+    </>
+  );
+}
