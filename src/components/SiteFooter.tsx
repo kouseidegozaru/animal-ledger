@@ -11,7 +11,7 @@ export function SiteFooter() {
     <footer className="footer">
       <p>
         本サービスは記録・集計の支援ツールであり、法的助言ではありません。法令の数値・期限・基準（保存年限5年、定期報告の期限5月30日、犬の生涯出産回数の上限6回など）は、
-        最終確認を必ず自治体・環境省の最新案内で行ってください。
+        必ず自治体・環境省の最新の案内をご確認ください。
       </p>
       <nav className="footer-links no-print" aria-label="法務・ヘルプ">
         <Link href="/help">ヘルプ</Link>
