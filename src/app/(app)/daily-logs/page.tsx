@@ -2,6 +2,7 @@ import { requireLedger } from "@/lib/ledger/context";
 import type { DailyLogRow } from "@/lib/types";
 import { Field, IssueList, PageHeader, SavedNotice, StatusBadge, fmt } from "@/components/ui";
 import { todayJst } from "@/lib/dates";
+import { TrackedForm } from "@/components/Tracked";
 import { saveDailyLog } from "./actions";
 
 const mark = (b: boolean) => (b ? <span className="badge ok">済</span> : <span className="badge warn">未</span>);
@@ -17,7 +18,7 @@ export default async function DailyLogsPage({ searchParams }: { searchParams: Pr
       <PageHeader title="日次記録" desc="清掃・消毒・巡回確認を記録します。5年保存。" />
       <SavedNotice saved={saved} error={error} />
       <div className="notice no-print">記録台帳の清掃は<strong>1日1回以上</strong>が基準です（巡回確認も1日1回以上）。最終確認は自治体・環境省の最新案内で行ってください。</div>
-      <form action={saveDailyLog} className="card stack">
+      <TrackedForm action={saveDailyLog} className="card stack" track={{ name: "record_created", params: { record_type: "daily_log" } }}>
         <Field label="日付" name="log_date" required><input id="log_date" name="log_date" type="date" defaultValue={todayJst()} /></Field>
         <Field label="実施者" name="performed_by" required><input id="performed_by" name="performed_by" type="text" /></Field>
         <div className="field wide">
@@ -30,7 +31,7 @@ export default async function DailyLogsPage({ searchParams }: { searchParams: Pr
         </div>
         <Field label="異常メモ" name="abnormality_notes" wide><textarea id="abnormality_notes" name="abnormality_notes" placeholder="体調不良・事故・施設の不具合など。なければ空欄" /></Field>
         <div className="field wide"><button className="btn" type="submit">記録する</button></div>
-      </form>
+      </TrackedForm>
       <div className="card table-wrap">
         <h2>記録一覧</h2>
         <table>

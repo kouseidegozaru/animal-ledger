@@ -4,6 +4,7 @@ import { digestSummary, nextReportDeadline } from "@/lib/agents/report";
 import { todayJst } from "@/lib/dates";
 import { PageHeader } from "@/components/ui";
 import SummaryTable from "../SummaryTable";
+import { TrackedForm } from "@/components/Tracked";
 import { submitReport } from "../actions";
 
 export default async function ConfirmReportPage({ searchParams }: { searchParams: Promise<{ year?: string; error?: string }> }) {
@@ -24,7 +25,7 @@ export default async function ConfirmReportPage({ searchParams }: { searchParams
       {already ? (
         <div className="notice ok">この年度は既に提出済みです（変更できません）。</div>
       ) : (
-        <form action={submitReport} className="card danger">
+        <TrackedForm action={submitReport} className="card danger" track={{ name: "report_submitted" }}>
           <h2>⚠ 提出済みにすると元に戻せません</h2>
           <input type="hidden" name="year" value={year} />
           <input type="hidden" name="digest" value={digestSummary(summary)} />
@@ -40,7 +41,7 @@ export default async function ConfirmReportPage({ searchParams }: { searchParams
             <button className="btn danger" type="submit">承認して提出済みにする</button>
             <a className="btn secondary" href={`/reports?year=${year}`}>戻る</a>
           </div>
-        </form>
+        </TrackedForm>
       )}
     </>
   );

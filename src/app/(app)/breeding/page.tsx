@@ -3,6 +3,7 @@ import type { AnimalRow, BreedingRow } from "@/lib/types";
 import { SPECIES_LABEL } from "@/lib/types";
 import { evaluateBreeding, summarizeMother, DOG_LIFETIME_BIRTH_LIMIT } from "@/lib/agents/breeding-guard";
 import { Field, IssueList, PageHeader, SavedNotice, Select, StatusBadge, WarningList, fmt } from "@/components/ui";
+import { TrackedForm } from "@/components/Tracked";
 import { saveBreeding } from "./actions";
 
 export default async function BreedingPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
@@ -25,7 +26,7 @@ export default async function BreedingPage({ searchParams }: { searchParams: Pro
       <SavedNotice saved={saved} error={error} />
       <div className="notice warn no-print">警告の基準値は法令・基準の最終確認が必要です。最終確認は自治体・環境省の最新案内で行ってください（出典: <a href="https://www.env.go.jp/nature/dobutsu/aigo/1_law/trader.html" target="_blank" rel="noreferrer">環境省「第一種動物取扱業者の規制」</a>）。</div>
 
-      <form action={saveBreeding} className="card stack">
+      <TrackedForm action={saveBreeding} className="card stack" track={{ name: "record_created", params: { record_type: "breeding" } }}>
         <Field label="母個体（メスの個体）" name="mother_id" required>
           <Select name="mother_id" options={mothers.map((m) => ({ value: m.id, label: `${m.name}（${m.species ? SPECIES_LABEL[m.species] : ""}）` }))} />
         </Field>
@@ -52,7 +53,7 @@ export default async function BreedingPage({ searchParams }: { searchParams: Pro
         </div>
         <Field label="備考" name="notes" wide><textarea id="notes" name="notes" /></Field>
         <div className="field wide"><button className="btn" type="submit">記録する</button></div>
-      </form>
+      </TrackedForm>
 
       <h2>母個体ごとの生涯出産回数</h2>
       <div className="grid">

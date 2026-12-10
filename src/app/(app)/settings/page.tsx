@@ -3,13 +3,14 @@ import { BUSINESS_TYPES, BUSINESS_TYPE_LABEL } from "@/lib/types";
 import { Field, PageHeader } from "@/components/ui";
 import { can, ROLE_LABEL, type Role } from "@/lib/permissions";
 import CopyButton from "@/components/CopyButton";
+import { TrackOnMount } from "@/components/Tracked";
 import { saveBusiness } from "./actions";
 import { inviteMember, removeMember, revokeInvite } from "./member-actions";
 
 interface MemberRow { id: string; user_id: string; role: Role; invited_email: string | null; created_at: string }
 interface InviteRow { id: string; email: string; role: Role; token: string; expires_at: string }
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; setup?: string; invited?: string; revoked?: string; removed?: string }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; new?: string; error?: string; setup?: string; invited?: string; revoked?: string; removed?: string }> }) {
   const { business, role, supabase, user } = await requireUser();
   const canEdit = !business || can(role, "business:update");
   const isOwner = !!business && can(role, "members:manage");
@@ -29,6 +30,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <PageHeader title="事業所設定" desc="第一種動物取扱業の登録情報です。台帳・定期報告・立入出力に使われます。" />
       {!business && <div className="notice warn">はじめに事業所情報を登録してください。登録すると各台帳が使えるようになります。</div>}
       {sp.saved && <div className="notice ok">保存しました。</div>}
+      {sp.saved && <TrackOnMount track={{ name: "business_setup", params: { is_new: sp.new === "1" } }} stripParams={["saved", "new"]} />}
       {sp.invited && <div className="notice ok">招待を作成しました。下の招待リンクを相手に送ってください。</div>}
       {sp.revoked && <div className="notice ok">招待を取り消しました。</div>}
       {sp.removed && <div className="notice ok">メンバーを削除しました。</div>}

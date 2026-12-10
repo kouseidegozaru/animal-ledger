@@ -35,5 +35,5 @@ export async function saveBusiness(fd: FormData) {
     entityId: id!,
     payload: { ...draft.data },
   });
-  redirect("/settings?saved=1");
+  redirect(business ? "/settings?saved=1" : "/settings?saved=1&new=1");
 }

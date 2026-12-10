@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseEnv } from "@/lib/supabase/env";
+import { TrackedLink } from "@/components/Tracked";
 import { ENV_TRADER_URL, OPERATOR, PRICE_LABEL, SITE_NAME, TRIAL_DAYS } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -24,6 +25,12 @@ async function isSignedIn(): Promise<boolean> {
     return false;
   }
 }
+
+/** 登録CTA: cta_click + begin_registration（location で設置箇所を区別）。個人情報は含めない */
+const ctaTrack = (location: string) => [
+  { name: "cta_click", params: { location } },
+  { name: "begin_registration", params: { location } },
+];
 
 const PAINS = [
   ["紙・Excel台帳の負担", "取引・清掃・巡回の記録を紙やExcelで続けると、5年分の保管と探す手間が重くなります。"],
@@ -74,7 +81,7 @@ export default async function LandingPage() {
             ) : (
               <>
                 <Link href="/login">ログイン</Link>
-                <Link className="btn" href="/signup">無料で始める</Link>
+                <TrackedLink className="btn" href="/signup" track={ctaTrack("lp_header")}>無料で始める</TrackedLink>
               </>
             )}
           </nav>
@@ -92,7 +99,7 @@ export default async function LandingPage() {
               <Link className="btn" href="/dashboard">ダッシュボードへ</Link>
             ) : (
               <>
-                <Link className="btn" href="/signup">無料で始める</Link>
+                <TrackedLink className="btn" href="/signup" track={ctaTrack("lp_hero")}>無料で始める</TrackedLink>
                 <Link className="btn secondary" href="/login">ログイン</Link>
               </>
             )}
@@ -130,7 +137,7 @@ export default async function LandingPage() {
               <li>カードを登録しなければ課金されません（期間終了後は閲覧のみ）</li>
               <li>1か月ごとの自動更新。設定画面からいつでも解約できます</li>
             </ul>
-            {!signedIn && <Link className="btn" href="/signup">無料で始める</Link>}
+            {!signedIn && <TrackedLink className="btn" href="/signup" track={ctaTrack("lp_price")}>無料で始める</TrackedLink>}
           </div>
         </section>
 

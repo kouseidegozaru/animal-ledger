@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TrackedForm } from "@/components/Tracked";
 import { signup } from "../actions";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <div className="card">
         <h1>新規登録</h1>
         {error && <div className="notice danger">{error}</div>}
-        <form action={signup}>
+        <TrackedForm action={signup} track={{ name: "sign_up", params: { method: "email" } }}>
           {safeNext && <input type="hidden" name="next" value={safeNext} />}
           <div className="field">
             <label htmlFor="email">メールアドレス</label>
@@ -32,7 +33,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
             <span><Link href="/legal/terms" target="_blank">利用規約</Link>と<Link href="/legal/privacy" target="_blank">プライバシーポリシー</Link>に同意します</span>
           </label>
           <button className="btn" type="submit">登録する</button>
-        </form>
+        </TrackedForm>
         <p className="muted">登録済みの方は <Link href={safeNext ? `/login?next=${encodeURIComponent(safeNext)}` : "/login"}>ログイン</Link></p>
       </div>
     </div>

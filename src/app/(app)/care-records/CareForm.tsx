@@ -2,11 +2,12 @@ import { CARE_TYPES, CARE_TYPE_LABEL, SPECIES, SPECIES_LABEL } from "@/lib/types
 import type { AnimalRow, CareRecordRow } from "@/lib/types";
 import { Field, IssueList, Select } from "@/components/ui";
 import { todayJst } from "@/lib/dates";
+import { TrackedForm } from "@/components/Tracked";
 import { saveCareRecord } from "./actions";
 
 export default function CareForm({ record, animals }: { record?: CareRecordRow; animals: AnimalRow[] }) {
   return (
-    <form action={saveCareRecord} className="card stack">
+    <TrackedForm action={saveCareRecord} className="card stack" track={record ? undefined : { name: "record_created", params: { record_type: "care_record" } }}>
       {record && <input type="hidden" name="id" value={record.id} />}
       <Field label="日付" name="record_date" required>
         <input id="record_date" name="record_date" type="date" defaultValue={record?.record_date ?? todayJst()} />
@@ -30,6 +31,6 @@ export default function CareForm({ record, animals }: { record?: CareRecordRow; 
       <Field label="内容メモ" name="content" wide><textarea id="content" name="content" defaultValue={record?.content ?? ""} /></Field>
       {record && <div className="field wide"><IssueList issues={record.issues} /></div>}
       <div className="field wide"><button className="btn" type="submit">{record ? "更新する" : "登録する"}</button></div>
-    </form>
+    </TrackedForm>
   );
 }

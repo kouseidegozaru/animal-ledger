@@ -1,11 +1,12 @@
 import { SEXES, SEX_LABEL, SPECIES, SPECIES_LABEL } from "@/lib/types";
 import type { AnimalRow } from "@/lib/types";
 import { Field, IssueList, Select } from "@/components/ui";
+import { TrackedForm } from "@/components/Tracked";
 import { saveAnimal } from "./actions";
 
 export default function AnimalForm({ animal }: { animal?: AnimalRow }) {
   return (
-    <form action={saveAnimal} className="card stack">
+    <TrackedForm action={saveAnimal} className="card stack" track={animal ? undefined : { name: "record_created", params: { record_type: "animal" } }}>
       {animal && <input type="hidden" name="id" value={animal.id} />}
       <Field label="名前" name="name" required><input id="name" name="name" type="text" defaultValue={animal?.name ?? ""} /></Field>
       <Field label="種" name="species" required>
@@ -22,6 +23,6 @@ export default function AnimalForm({ animal }: { animal?: AnimalRow }) {
       <Field label="備考" name="notes" wide><textarea id="notes" name="notes" defaultValue={animal?.notes ?? ""} /></Field>
       {animal && <div className="field wide"><IssueList issues={animal.issues} /></div>}
       <div className="field wide"><button className="btn" type="submit">{animal ? "更新する" : "登録する"}</button></div>
-    </form>
+    </TrackedForm>
   );
 }
