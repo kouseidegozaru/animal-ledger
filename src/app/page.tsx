@@ -55,11 +55,40 @@ const INDUSTRIES = [
   ["貸出し・展示・訓練・譲受飼養", "各種の動物取扱業", "業種ごとの取引記録を同じ台帳にまとめて管理できます。"],
 ];
 
+const TRUST = [
+  ["根拠", "動物愛護管理法・様式第11の2"],
+  ["保存", "記録は5年保存の前提で管理"],
+  ["改ざん対策", "変更履歴を監査ログに追記専用で記録"],
+  ["持ち出し", "CSV出力・印刷がいつでも可能"],
+];
+
+const STEPS = [
+  ["登録する", "事業所と個体を登録します。既存の台帳はCSVでまとめて取り込めます（取り込みは下書き保存）。"],
+  ["日々記録する", "預かり・販売などの取引記録、清掃・消毒・巡回の日次記録、繁殖の記録を入力します。"],
+  ["集計して出力する", "年度ごとに定期報告を集計し、立入検査向けに期間を指定してCSV出力・印刷します。"],
+];
+
+const COMPARE = [
+  ["定期報告の集計", "記録から手作業で数え直す", "年度を指定して自動集計し、CSVで出力"],
+  ["5年間の保管", "保管場所とファイルの管理が必要", "記録に保存期限を持たせて保管・検索"],
+  ["繁殖の回数管理", "台帳を見返して確認", "犬の出産回数と犬・猫の交配年齢を集計し、基準を超えそうなときに警告"],
+  ["立入検査時の出力", "探して印刷・コピー", "期間を指定してCSV出力・印刷"],
+  ["スタッフとの共有", "ファイルの受け渡しが必要", "スタッフを招待して同じ台帳を共有（権限は責任者・スタッフ）"],
+];
+
+const MOCK_ROWS = [
+  ["サンプル A", "犬", "メス", "2022-04-12", "確定"],
+  ["サンプル B", "猫", "オス", "2023-08-03", "確定"],
+  ["サンプル C", "犬", "メス", "2021-11-20", "下書き"],
+];
+
 const FAQ = [
   ["記録は5年間保存する必要がありますか？", `帳簿や記録台帳は5年間の保存が必要とされています（詳しくは環境省の案内をご確認ください）。本サービスは記録を保存する手段を提供するもので、法令遵守を保証するものではありません。`],
   ["台帳の様式は決まっていますか？", "台帳の様式は自由とされています。本サービスは、必要な項目を記録できる形式で提供しています。最終確認は自治体・環境省の最新案内でお願いします。"],
   ["立入検査のときに印刷できますか？", "「立入出力」画面で期間を指定し、CSV出力または印刷用の表示ができます。"],
   ["解約したらデータはどうなりますか？", "解約後は閲覧のみになり、その日から90日後にデータを削除します。削除の前に、出力機能からデータをダウンロードできます。"],
+  ["スタッフと一緒に使えますか？", "責任者がスタッフを招待すると、同じ台帳を閲覧・記録できます。事業所設定の変更や定期報告の提出済み化は責任者のみが行えます。"],
+  ["今ある紙やExcelの台帳は移せますか？", "個体台帳と取引・保管記録は、CSVで取り込めます（上限200行・1MB）。取り込んだ記録はすべて下書きとして保存され、内容を確認してから確定します。"],
   ["無料期間中にカードを登録しないとどうなりますか？", `登録日から${TRIAL_DAYS}日間は無料です。カードを登録しなければ課金されず、期間の終了後は閲覧のみになります。`],
 ];
 
@@ -89,10 +118,9 @@ export default async function LandingPage() {
       </header>
       <main className="lp">
         <section className="lp-hero">
-          <h1>第一種動物取扱業者のための法定台帳</h1>
+          <h1>第一種動物取扱業者の台帳記録と定期報告を、ひとつのアプリで</h1>
           <p className="lead">
-            法定台帳の記録・5年保存、立入検査への対応、定期報告の自動集計を、ひとつのアプリで。
-            ペットホテル・販売・ブリーダーなどの事業者向けです。
+            ペットホテル・販売・ブリーダーなどの事業者向け。法定台帳の記録と5年保存、立入検査用の出力、定期報告（様式第11の2）の集計までをまとめて行えます。
           </p>
           <div className="actions">
             {signedIn ? (
@@ -104,7 +132,32 @@ export default async function LandingPage() {
               </>
             )}
           </div>
-          <p className="muted">{PRICE_LABEL}・{TRIAL_DAYS}日間無料。カード未登録なら課金されません。</p>
+          <p className="muted">{PRICE_LABEL}・{TRIAL_DAYS}日間無料。カード登録なしで始められます。</p>
+          <figure className="lp-shot">
+            <div className="lp-shot-frame" aria-hidden="true">
+              <div className="lp-shot-bar"><span /><span /><span /></div>
+              <div className="lp-shot-body">
+                <div className="lp-shot-title">個体台帳</div>
+                <div className="table-wrap">
+                  <table>
+                    <thead><tr><th>名前</th><th>種</th><th>性別</th><th>生年月日</th><th>状態</th></tr></thead>
+                    <tbody>
+                      {MOCK_ROWS.map(([n, sp, g, b, st]) => (
+                        <tr key={n}><td>{n}</td><td>{sp}</td><td>{g}</td><td>{b}</td><td><span className={st === "確定" ? "badge ok" : "badge warn"}>{st}</span></td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <figcaption className="muted">画面イメージ（表示は架空のデータです）</figcaption>
+          </figure>
+        </section>
+
+        <section aria-label="信頼の根拠">
+          <ul className="lp-trust">
+            {TRUST.map(([k, v]) => (<li key={k}><strong>{k}</strong><span>{v}</span></li>))}
+          </ul>
         </section>
 
         <section>
@@ -122,6 +175,26 @@ export default async function LandingPage() {
         </section>
 
         <section>
+          <h2>使い方は3ステップ</h2>
+          <ol className="grid lp-steps">
+            {STEPS.map(([t, d], i) => (<li className="card" key={t}><span className="lp-step-no" aria-hidden="true">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>))}
+          </ol>
+        </section>
+
+        <section>
+          <h2>紙・Excel管理との比較</h2>
+          <div className="card table-wrap">
+            <table className="lp-compare">
+              <caption className="sr-only">紙・Excelでの管理とどうぶつ台帳の比較</caption>
+              <thead><tr><th scope="col">項目</th><th scope="col">紙・Excel管理</th><th scope="col">{SITE_NAME}</th></tr></thead>
+              <tbody>
+                {COMPARE.map(([k, a, b]) => (<tr key={k}><th scope="row">{k}</th><td>{a}</td><td>{b}</td></tr>))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
           <h2>業種別の使い方</h2>
           <div className="grid">
             {INDUSTRIES.map(([t, sub, d]) => (<div className="card" key={t}><h3>{t}</h3><p className="muted">{sub}</p><p>{d}</p></div>))}
@@ -133,10 +206,11 @@ export default async function LandingPage() {
           <div className="card lp-price">
             <div className="big">月額980円<span className="muted">（税込）</span></div>
             <ul>
-              <li>登録日から{TRIAL_DAYS}日間は無料トライアル</li>
-              <li>カードを登録しなければ課金されません（期間終了後は閲覧のみ）</li>
-              <li>1か月ごとの自動更新。設定画面からいつでも解約できます</li>
+              <li>登録日から{TRIAL_DAYS}日間は無料トライアル。カード登録なしで始められます</li>
+              <li>カードを登録しなければ課金されません。無料期間の終了後は閲覧のみになります（閲覧・CSV出力・印刷は可能）</li>
+              <li>1か月ごとの自動更新。設定画面からいつでも解約でき、解約後も次の課金日の前日まで利用できます</li>
             </ul>
+            <p className="muted">詳しくは<Link href="/legal/tokushoho">特定商取引法に基づく表記</Link>をご確認ください。</p>
             {!signedIn && <TrackedLink className="btn" href="/signup" track={ctaTrack("lp_price")}>無料で始める</TrackedLink>}
           </div>
         </section>
@@ -151,6 +225,14 @@ export default async function LandingPage() {
             <a href={ENV_TRADER_URL} target="_blank" rel="noreferrer">環境省「第一種動物取扱業者の規制」</a>の最新の案内で行ってください。本サービスは記録・集計の支援ツールであり、法的助言ではありません。
           </p>
         </section>
+
+        {!signedIn && (
+          <section className="lp-final">
+            <h2>まずは{TRIAL_DAYS}日間、無料で試せます</h2>
+            <p>カード登録は不要です。日々の記録から定期報告の集計まで、実際の画面で確かめてください。</p>
+            <TrackedLink className="btn" href="/signup" track={ctaTrack("lp_final")}>無料で始める</TrackedLink>
+          </section>
+        )}
 
         <section className="lp-operator">
           <p className="muted">運営: {OPERATOR.name} ／ お問い合わせ: {OPERATOR.email} ／ <Link href="/help">ヘルプ</Link></p>
