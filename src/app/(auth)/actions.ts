@@ -23,6 +23,7 @@ export async function signup(fd: FormData) {
   const email = field(fd, "email");
   const password = typeof fd.get("password") === "string" ? (fd.get("password") as string) : "";
   if (!email || password.length < 8) redirect("/signup?error=" + encodeURIComponent("メールアドレスと8文字以上のパスワードを入力してください"));
+  if (fd.get("agree") !== "on") redirect("/signup?error=" + encodeURIComponent("利用規約とプライバシーポリシーへの同意が必要です"));
   const supabase = await createClient();
   const h = await headers();
   const origin = process.env.NEXT_PUBLIC_SITE_URL || h.get("origin") || `https://${h.get("host")}`;

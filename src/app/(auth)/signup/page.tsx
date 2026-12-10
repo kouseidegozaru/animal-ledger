@@ -18,6 +18,10 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
             <label htmlFor="password">パスワード（8文字以上）</label>
             <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
           </div>
+          <label className="check-agree">
+            <input type="checkbox" name="agree" required />
+            <span><Link href="/legal/terms" target="_blank">利用規約</Link>と<Link href="/legal/privacy" target="_blank">プライバシーポリシー</Link>に同意します</span>
+          </label>
           <button className="btn" type="submit">登録する</button>
         </form>
         <p className="muted">登録済みの方は <Link href="/login">ログイン</Link></p>
