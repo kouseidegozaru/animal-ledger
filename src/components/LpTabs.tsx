@@ -66,7 +66,15 @@ export function LpTabs({ tabs }: { tabs: LpTab[] }) {
             <h3>{t.title}</h3>
             {t.body}
           </div>
-          <div className="ld-tabvisual">{t.visual}</div>
+          <div className="ld-tabvisual">
+            <div className="ld-browser">
+              <div className="ld-browser-bar" aria-hidden="true">
+                <span className="ld-browser-dots"><i /><i /><i /></span>
+                <span className="ld-browser-url">animal-ledger.app</span>
+              </div>
+              {t.visual}
+            </div>
+          </div>
         </div>
       ))}
     </div>

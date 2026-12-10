@@ -154,7 +154,17 @@ tr.is-draft td { background: #fffaf0; }
 
 /* 実UI再構築（ヒーロー・タブ共通） */
 .ld-app { display: grid; grid-template-columns: minmax(0, 1fr); background: #fff; color: var(--ld-ink); border: 1px solid var(--ld-line); border-radius: .5rem; overflow: hidden; font-size: .875rem; line-height: 1.55; }
-.ld-hero .ld-app { border: 0; border-radius: .5rem .5rem 0 0; box-shadow: 0 .25rem 1rem rgb(0 0 0 / .12); }
+.ld-hero .ld-browser { border: 0; box-shadow: 0 .25rem 1rem rgb(0 0 0 / .16); }
+/* PCブラウザの画面として見せる枠 */
+.ld-browser { background: #fff; border: 1px solid var(--ld-line); border-radius: .625rem; overflow: hidden; }
+.ld-browser-bar { display: flex; align-items: center; gap: .75rem; padding: .5rem .75rem; background: #eef1f1; border-bottom: 1px solid var(--ld-line); }
+.ld-browser-dots { display: inline-flex; gap: .375rem; flex: none; }
+.ld-browser-dots i { width: .625rem; height: .625rem; border-radius: 999px; background: #c9d1d1; }
+.ld-browser-dots i:first-child { background: #e0655f; }
+.ld-browser-dots i:nth-child(2) { background: #e8b93e; }
+.ld-browser-dots i:nth-child(3) { background: #57ab5a; }
+.ld-browser-url { flex: 1; max-width: 22rem; margin: 0 auto; padding: .125rem .75rem; border-radius: .375rem; background: #fff; color: var(--ld-note); font-size: .75rem; line-height: 1.6; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ld-browser .ld-app, .ld-browser .ld-panel { border: 0; border-radius: 0; }
 .ld-app-side { display: none; flex-direction: column; gap: .125rem; padding: 1rem .75rem; background: var(--ld-soft); border-right: 1px solid var(--ld-line); }
 .ld-app-side span { display: flex; align-items: center; gap: .5rem; padding: .375rem .75rem; border-radius: .375rem; color: var(--ld-sub); font-size: .875rem; }
 .ld-app-side span.on { background: var(--ld-tint); color: var(--ld-accent-strong); font-weight: 700; }

@@ -194,7 +194,13 @@ export default async function LandingPage() {
               )}
             </div>
             <div className="ld-hero-visual">
-              <HeroMock />
+              <div className="ld-browser">
+                <div className="ld-browser-bar" aria-hidden="true">
+                  <span className="ld-browser-dots"><i /><i /><i /></span>
+                  <span className="ld-browser-url">animal-ledger.app</span>
+                </div>
+                <HeroMock />
+              </div>
               <p className="ld-caption">画面イメージ（表示は架空のデータです）</p>
             </div>
           </div>
