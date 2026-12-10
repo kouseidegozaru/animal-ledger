@@ -30,7 +30,7 @@ describe("シードのサンプルデータ", () => {
       const m = d.animals.find((a) => a.key === b.motherKey)!;
       const w = evaluateBreeding(dog(m), [], { mating_date: b.mating_date as string, birth_date: null, cesarean: false, vet_certificate: false });
       expect(w.map((x) => x.code)).not.toContain("mating_too_old");
-      expect(w.map((x) => x.code)).not.toContain("mating_too_young");
+      expect(w.map((x) => x.code)).not.toContain("mating_young_note");
     }
   });
 });

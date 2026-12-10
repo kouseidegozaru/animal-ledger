@@ -208,6 +208,8 @@ export interface BreedingData {
   litter_size: number | null;
   cesarean: boolean;
   vet_certificate: boolean;
+  vet_diagnosis_note: string | null;
+  age_exception_proof: boolean;
   notes: string | null;
 }
 
@@ -224,6 +226,8 @@ export function intakeBreeding(raw: RawInput): Draft<BreedingData> {
       litter_size: c.int(raw, "litter_size"),
       cesarean: parseBool(raw.cesarean),
       vet_certificate: parseBool(raw.vet_certificate),
+      vet_diagnosis_note: freeText(raw.vet_diagnosis_note),
+      age_exception_proof: parseBool(raw.age_exception_proof),
       notes: freeText(raw.notes),
     },
     unparsed: c.unparsed,

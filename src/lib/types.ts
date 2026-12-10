@@ -131,6 +131,10 @@ export interface BreedingRow extends RowBase {
   litter_size: number | null;
   cesarean: boolean;
   vet_certificate: boolean;
+  /** 出産後の雌の状態・獣医師の診断結果 */
+  vet_diagnosis_note: string | null;
+  /** 満7歳時点で生涯出産回数が規定未満（犬6回未満／猫10回未満）である証明があるか */
+  age_exception_proof: boolean;
   notes: string | null;
   retain_until: string | null;
 }

@@ -74,8 +74,8 @@ export function buildTables(d: InspectionData): Table[] {
     },
     {
       key: "breeding", title: "繁殖実施状況記録台帳",
-      header: ["母個体", "交配日", "交配相手", "出産日", "出産頭数", "帝王切開", "獣医師証明", "備考", "保存期限", "状態"],
-      rows: d.breeding.map((r) => [(r.mother_id && animalName.get(r.mother_id)) || null, r.mating_date, r.sire_name, r.birth_date, r.litter_size, r.cesarean, r.vet_certificate, r.notes, r.retain_until, st(r.status)]),
+      header: ["母個体", "交配日", "交配相手", "出産日", "出産頭数", "帝王切開", "獣医師証明", "出産後の雌の状態・獣医師の診断結果", "満7歳時点の出産回数証明", "備考", "保存期限", "状態"],
+      rows: d.breeding.map((r) => [(r.mother_id && animalName.get(r.mother_id)) || null, r.mating_date, r.sire_name, r.birth_date, r.litter_size, r.cesarean, r.vet_certificate, r.vet_diagnosis_note, r.age_exception_proof, r.notes, r.retain_until, st(r.status)]),
     },
     {
       key: "audit", title: "監査ログ",

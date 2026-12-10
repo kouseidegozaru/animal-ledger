@@ -56,13 +56,13 @@ export function buildSampleData(today: string): SeedData {
 
   const birth = (key: string, mating: string, born: string, litter: number, extra: Record<string, unknown> = {}) => ({
     motherKey: key, mating_date: mating, sire_name: "タロウ", birth_date: born, litter_size: litter,
-    cesarean: false, vet_certificate: false, notes: null, retain_until: ret(born), status: "confirmed", issues: [], ...extra,
+    cesarean: false, vet_certificate: false, vet_diagnosis_note: null, age_exception_proof: false, notes: null, retain_until: ret(born), status: "confirmed", issues: [], ...extra,
   });
   const breeding = [
     // モモ: 5回出産 → 「あと1回で上限」の注意
     birth("momo", "2020-03-10", "2020-05-12", 3),
     birth("momo", "2021-04-05", "2021-06-07", 4),
-    birth("momo", "2022-04-08", "2022-06-10", 2, { cesarean: true, vet_certificate: true, notes: "獣医師の診断書あり" }),
+    birth("momo", "2022-04-08", "2022-06-10", 2, { cesarean: true, vet_certificate: true, vet_diagnosis_note: "術後の経過良好。母体・仔ともに異常なし（獣医師診断）", notes: "獣医師の診断書あり" }),
     birth("momo", "2023-05-01", "2023-07-03", 3),
     birth("momo", "2024-04-02", "2024-06-04", 4),
     // ハナ: 6回出産 → 上限到達（これ以上の交配は不可）
