@@ -49,7 +49,6 @@ export function LpTabs({ tabs }: { tabs: LpTab[] }) {
             onClick={() => setActive(i)}
             onKeyDown={(e) => onKey(e, i)}
           >
-            <span className="ld-tab-no" aria-hidden="true">{i + 1}</span>
             {t.label}
           </button>
         ))}
