@@ -218,7 +218,7 @@ export default async function LandingPage() {
         <section className="ld-section ld-soft" aria-labelledby="ld-industry">
           <div className="ld-wrap">
             <p className="ld-eyebrow">対象の業種</p>
-            <h2 id="ld-industry" className="ld-reveal"><J>自分の業種の台帳として、|そのまま使えます</J></h2>
+            <h2 id="ld-industry" className="ld-reveal"><J>自分の業種の台帳として|使えます</J></h2>
             <ul className="ld-chips" aria-label="対応する業種">
               {INDUSTRY_CHIPS.map((c) => (<li key={c}>{c}</li>))}
             </ul>
@@ -285,7 +285,7 @@ export default async function LandingPage() {
               <div className="ld-priceleft">
                 <p className="ld-pricenum"><span className="ld-yen">月額</span>980<span className="ld-yen">円（税込）</span></p>
                 <p className="ld-pricetrial"><J>{`登録から${TRIAL_DAYS}日間は無料`}</J></p>
-                <p className="ld-sub"><J>有料の登録後は1か月ごとの自動更新で、設定画面からいつでも解約できます。解約後も、次の課金日の前日まで利用できます。</J></p>
+                <p className="ld-sub"><J>有料登録後は1か月ごとの自動更新。設定画面からいつでも解約でき、解約後も次の課金日の前日まで使えます。</J></p>
                 {!signedIn && (
                   <TrackedLink className="ld-btn ld-btn-lg" href="/signup" track={ctaTrack("lp_price")}>{TRIAL_DAYS}日間無料ではじめる</TrackedLink>
                 )}
