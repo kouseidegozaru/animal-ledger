@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
-import { LEGAL_DOCS, OPERATOR } from "@/lib/site";
+import { LEGAL_DOCS, OPERATOR, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "どうぶつ台帳",
-  description: "第一種動物取扱業者向けの法定記録台帳・定期報告集計・繁殖アラート・立入出力",
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME} | ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  keywords: ["動物取扱業 台帳", "ペットホテル 台帳", "繁殖台帳", "定期報告", "第一種動物取扱業"],
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website", locale: "ja_JP", siteName: SITE_NAME, url: "/",
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`, description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: `${SITE_NAME} | ${SITE_TAGLINE}`, description: SITE_DESCRIPTION },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 

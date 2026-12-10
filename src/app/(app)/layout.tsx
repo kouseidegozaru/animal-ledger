@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/ledger/context";
 import { logout } from "./actions";
 
+// アプリ画面は検索結果に出さない（robots.txt でも disallow）
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 const NAV = [
-  ["/", "ダッシュボード"],
+  ["/dashboard", "ダッシュボード"],
   ["/animals", "個体台帳"],
   ["/care-records", "取引・保管"],
   ["/daily-logs", "日次記録"],
@@ -20,7 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       <header className="site-header no-print">
         <div className="inner">
-          <Link href="/" className="brand">🐾 どうぶつ台帳</Link>
+          <Link href="/dashboard" className="brand">🐾 どうぶつ台帳</Link>
           <nav className="nav" aria-label="メイン">
             {NAV.map(([href, label]) => (
               <Link key={href} href={href}>{label}</Link>

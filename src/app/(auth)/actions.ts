@@ -16,7 +16,7 @@ export async function login(fd: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect("/login?error=" + encodeURIComponent("ログインできませんでした。メールアドレスとパスワードをご確認ください"));
-  redirect("/");
+  redirect("/dashboard");
 }
 
 export async function signup(fd: FormData) {

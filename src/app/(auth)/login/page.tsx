@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { login } from "../actions";
 import { supabaseEnv } from "@/lib/supabase/env";
+
+export const metadata: Metadata = {
+  title: "ログイン",
+  description: "どうぶつ台帳（動物取扱業の法定台帳アプリ）にログインします。",
+  alternates: { canonical: "/login" },
+};
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; info?: string }> }) {
   const { error, info } = await searchParams;

@@ -1,14 +1,15 @@
-// 未ログイン時は /login へリダイレクトし、Supabase のセッション cookie を更新する。
+// 未ログイン時は（公開パス以外）/login へリダイレクトし、Supabase のセッション cookie を更新する。
 // （Next.js 16 では middleware が proxy に改名されている）
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./lib/supabase/env";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/auth"];
+// 未ログインでも見られるパス。"/" は完全一致のみ（前方一致にすると全ページが公開になる）
+const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/legal", "/help", "/llms.txt", "/sitemap.xml", "/robots.txt", "/opengraph-image"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const isPublic = pathname === "/" || PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const env = supabaseEnv();
 
   let response = NextResponse.next({ request });
@@ -41,7 +42,7 @@ export async function proxy(request: NextRequest) {
   }
   if (signedIn && (pathname === "/login" || pathname === "/signup")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = "/dashboard";
     url.search = "";
     return NextResponse.redirect(url);
   }
