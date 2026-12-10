@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./lib/supabase/env";
 
 // 未ログインでも見られるパス。"/" は完全一致のみ（前方一致にすると全ページが公開になる）
-const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/legal", "/help", "/llms.txt", "/sitemap.xml", "/robots.txt", "/opengraph-image"];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/legal", "/invite", "/help", "/llms.txt", "/sitemap.xml", "/robots.txt", "/opengraph-image"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

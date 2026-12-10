@@ -1,4 +1,4 @@
-import { requireLedger } from "@/lib/ledger/context";
+import { requireOwner } from "@/lib/ledger/context";
 import { loadReportSummary, loadSubmission, parseYear } from "@/lib/ledger/queries";
 import { digestSummary, nextReportDeadline } from "@/lib/agents/report";
 import { todayJst } from "@/lib/dates";
@@ -7,7 +7,7 @@ import SummaryTable from "../SummaryTable";
 import { submitReport } from "../actions";
 
 export default async function ConfirmReportPage({ searchParams }: { searchParams: Promise<{ year?: string; error?: string }> }) {
-  const ctx = await requireLedger();
+  const ctx = await requireOwner("report:submit", "/reports");
   const sp = await searchParams;
   const year = parseYear(sp.year, nextReportDeadline(todayJst()).fiscalYear);
   const [summary, submission] = await Promise.all([loadReportSummary(ctx, year), loadSubmission(ctx, year)]);

@@ -8,8 +8,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/signup" },
 };
 
-export default async function SignupPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
+  const { error, next } = await searchParams;
+  const safeNext = next && /^\/invite\/[0-9a-fA-F-]{36}$/.test(next) ? next : null;
   return (
     <div className="auth">
       <h1 style={{ textAlign: "center", marginBottom: "1rem" }}>🐾 どうぶつ台帳</h1>
@@ -17,6 +18,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         <h1>新規登録</h1>
         {error && <div className="notice danger">{error}</div>}
         <form action={signup}>
+          {safeNext && <input type="hidden" name="next" value={safeNext} />}
           <div className="field">
             <label htmlFor="email">メールアドレス</label>
             <input id="email" name="email" type="email" autoComplete="email" required />
@@ -31,7 +33,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           </label>
           <button className="btn" type="submit">登録する</button>
         </form>
-        <p className="muted">登録済みの方は <Link href="/login">ログイン</Link></p>
+        <p className="muted">登録済みの方は <Link href={safeNext ? `/login?next=${encodeURIComponent(safeNext)}` : "/login"}>ログイン</Link></p>
       </div>
     </div>
   );

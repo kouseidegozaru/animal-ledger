@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requireLedger } from "@/lib/ledger/context";
+import { requireOwner } from "@/lib/ledger/context";
 import { loadReportSummary, parseYear } from "@/lib/ledger/queries";
 import { supabaseReportStore } from "@/lib/ledger/stores";
 import { ApprovalRequiredError, finalizeSubmission, grantApproval, requestSubmission } from "@/lib/agents/report";
@@ -14,7 +14,7 @@ import { nextReportDeadline } from "@/lib/agents/report";
  * finalizeSubmission 以外に submitted へ進める経路は無い。
  */
 export async function submitReport(fd: FormData) {
-  const ctx = await requireLedger();
+  const ctx = await requireOwner("report:submit", "/reports");
   const year = parseYear(String(fd.get("year") ?? ""), nextReportDeadline(todayJst()).fiscalYear);
   const summary = await loadReportSummary(ctx, year);
   try {

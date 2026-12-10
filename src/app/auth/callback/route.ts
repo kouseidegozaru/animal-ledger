@@ -8,7 +8,9 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL("/settings?setup=1", origin));
+    const next = request.nextUrl.searchParams.get("next");
+    const dest = next && /^\/invite\/[0-9a-fA-F-]{36}$/.test(next) ? next : "/settings?setup=1";
+    if (!error) return NextResponse.redirect(new URL(dest, origin));
   }
   return NextResponse.redirect(new URL("/login?error=" + encodeURIComponent("確認リンクが無効か期限切れです"), origin));
 }

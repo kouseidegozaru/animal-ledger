@@ -2,10 +2,11 @@ import { requireLedger } from "@/lib/ledger/context";
 import { loadReportSummary, loadSubmission, parseYear } from "@/lib/ledger/queries";
 import { nextReportDeadline } from "@/lib/agents/report";
 import { todayJst } from "@/lib/dates";
+import { can } from "@/lib/permissions";
 import { LinkButton, PageHeader } from "@/components/ui";
 import SummaryTable from "./SummaryTable";
 
-export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ year?: string; submitted?: string }> }) {
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ year?: string; submitted?: string; error?: string }> }) {
   const ctx = await requireLedger();
   const sp = await searchParams;
   const deadline = nextReportDeadline(todayJst());
@@ -22,6 +23,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </select>
         <button className="btn secondary" type="submit">表示</button>
       </form>
+      {sp.error && <div className="notice danger">{sp.error}</div>}
       {sp.submitted && <div className="notice ok">{year}年度の定期報告を「提出済み」にしました（監査ログに記録済み）。</div>}
       <div className="card">
         <h2>{year}年度の集計</h2>
@@ -33,8 +35,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <a className="btn secondary" href={`/reports/csv?year=${year}`}>CSV を出力</a>
           {submission?.status === "submitted" ? (
             <span className="badge ok">提出済み {submission.confirmed_at?.slice(0, 10)}</span>
-          ) : (
+          ) : can(ctx.role, "report:submit") ? (
             <LinkButton href={`/reports/confirm?year=${year}`}>提出済みにする（確認画面へ）</LinkButton>
+          ) : (
+            <span className="muted">提出済み化は責任者（owner）のみ行えます。</span>
           )}
         </div>
         <p className="muted">この画面は集計の準備までです。自治体への実際の報告は、各自治体の指定の方法で行ってください。期限: 毎年5月30日（最終確認は自治体・環境省の最新案内で）。</p>
