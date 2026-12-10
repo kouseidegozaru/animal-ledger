@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Monitor } from "@/components/LpMocks";
 
 export interface LpTab {
   id: string;
@@ -49,7 +50,6 @@ export function LpTabs({ tabs }: { tabs: LpTab[] }) {
             onClick={() => setActive(i)}
             onKeyDown={(e) => onKey(e, i)}
           >
-            <span className="ld-tab-no" aria-hidden="true">{i + 1}</span>
             {t.label}
           </button>
         ))}
@@ -67,7 +67,9 @@ export function LpTabs({ tabs }: { tabs: LpTab[] }) {
             <h3>{t.title}</h3>
             {t.body}
           </div>
-          <div className="ld-tabvisual">{t.visual}</div>
+          <div className="ld-tabvisual">
+<Monitor>{t.visual}</Monitor>
+          </div>
         </div>
       ))}
     </div>
