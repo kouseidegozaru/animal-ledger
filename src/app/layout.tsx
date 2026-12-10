@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     title: `${SITE_NAME} | ${SITE_TAGLINE}`, description: SITE_DESCRIPTION,
   },
   twitter: { card: "summary_large_image", title: `${SITE_NAME} | ${SITE_TAGLINE}`, description: SITE_DESCRIPTION },
+  verification: { google: "G_Yub_kl5MY1IVLYNnaxGWgZyuvr7apQpjvk0nH-meE" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
