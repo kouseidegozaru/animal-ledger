@@ -3,7 +3,9 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { TrackedLink } from "@/components/Tracked";
-import { ENV_TRADER_URL, OPERATOR, PRICE_LABEL, SITE_NAME, TRIAL_DAYS } from "@/lib/site";
+import { LpTabs } from "@/components/LpTabs";
+import { CheckIcon, ExportMock, HeroMock, LogoMark, RecordMock, ReportMock } from "@/components/LpMocks";
+import { ENV_TRADER_URL, LEGAL_DOCS, OPERATOR, PRICE_LABEL, SITE_NAME, TRIAL_DAYS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: "動物取扱業 台帳アプリ｜ペットホテル・繁殖台帳・定期報告 | どうぶつ台帳" },
@@ -32,40 +34,31 @@ const ctaTrack = (location: string) => [
   { name: "begin_registration", params: { location } },
 ];
 
-const PAINS = [
-  ["紙・Excel台帳の負担", "取引・清掃・巡回の記録を紙やExcelで続けると、5年分の保管と探す手間が重くなります。"],
-  ["立入検査への不安", "検査のときにすぐ見せられるか、印刷できるかが気になります。"],
-  ["毎年5月30日の定期報告", "前年度分を、記録から数え直して様式第11の2にまとめるのは手間がかかります。"],
-  ["繁殖の基準の管理", "犬の出産回数や交配時の年齢を、台帳を見返しながら確認するのは大変です。"],
-];
-
-const FEATURES = [
-  ["個体台帳", "種・性別・生年月日・マイクロチップ番号・入手先などを個体ごとに記録します。"],
-  ["取引・保管記録", "預かり・販売・貸出し・展示・訓練・譲受を記録します。必須項目が足りない記録は下書きにとどめ、確定台帳と分けます。"],
-  ["日次記録", "清掃・消毒・巡回確認を日ごとに記録します。"],
-  ["繁殖台帳と警告", "交配・出産を記録し、犬の生涯出産回数や犬・猫の交配時の年齢が基準を超えそうなときに警告します。"],
-  ["定期報告の自動集計", "年度ごとに頭数と取引件数を集計し、様式第11の2の月別内訳（新規所有数・販売等数など）をCSVで出力します。"],
-  ["立入出力", "期間を指定して全台帳をCSVで出力、またはそのまま印刷できます。"],
-  ["監査ログ", "作成・変更・確定の履歴を追記専用で残します。"],
-];
+const INDUSTRY_CHIPS = ["ペットホテル", "トリミング", "ペットシッター", "販売", "ブリーダー", "貸出し", "展示", "訓練", "譲受飼養"];
 
 const INDUSTRIES = [
-  ["保管", "ペットホテル・トリミング・ペットシッター", "預かり開始・終了の記録、日次の清掃・巡回の記録を残せます。"],
-  ["販売・ブリーダー", "犬猫などの販売・繁殖", "取引記録と繁殖実施状況の記録、定期報告の集計に対応します。"],
-  ["貸出し・展示・訓練・譲受飼養", "各種の動物取扱業", "業種ごとの取引記録を同じ台帳にまとめて管理できます。"],
+  ["保管", "ペットホテル・トリミング・ペットシッター", "預かり開始・終了の記録と、日次の清掃・消毒・巡回の記録を残せます。"],
+  ["販売・ブリーダー", "犬猫などの販売・繁殖", "取引記録と繁殖の記録、定期報告の集計に対応します。出産回数・交配年齢の警告も出ます。"],
+  ["貸出し・展示・訓練・譲受飼養", "各種の動物取扱業", "業種ごとの取引・保管記録を、同じ台帳にまとめて管理できます。"],
 ];
 
-const TRUST = [
-  ["根拠", "動物愛護管理法・様式第11の2"],
-  ["保存", "記録は5年保存の前提で管理"],
-  ["改ざん対策", "変更履歴を監査ログに追記専用で記録"],
-  ["持ち出し", "CSV出力・印刷がいつでも可能"],
+/** 不安 → 解決（見出しは数字・事実） */
+const WORRIES = [
+  ["立入検査", "検査のとき、すぐに見せられるだろうか。", "期間を指定して、全台帳をCSVで出力できます。そのまま印刷もできます。"],
+  ["5月30日", "毎年、記録から数え直して様式第11の2にまとめるのが大変。", "年度を選ぶと頭数と取引件数を自動で集計し、月別内訳をCSVで出力します。"],
+  ["6回", "犬の出産回数や交配時の年齢を、台帳を見返して確認している。", "繁殖の記録から回数と年齢を集計し、基準を超えそうなときに警告します。"],
+  ["5年分", "紙やExcelで、5年分を保管して探すのが重い。", "記録に保存期限を持たせて、保管と検索をひとつの台帳で行えます。"],
 ];
 
 const STEPS = [
   ["登録する", "事業所と個体を登録します。既存の台帳はCSVでまとめて取り込めます（取り込みは下書き保存）。"],
   ["日々記録する", "預かり・販売などの取引記録、清掃・消毒・巡回の日次記録、繁殖の記録を入力します。"],
   ["集計して出力する", "年度ごとに定期報告を集計し、立入検査向けに期間を指定してCSV出力・印刷します。"],
+];
+
+const INCLUDED = [
+  "個体台帳・取引・保管記録", "日次記録（清掃・消毒・巡回）", "繁殖台帳と警告", "定期報告の自動集計とCSV出力",
+  "立入検査用の期間指定CSV・印刷", "監査ログ（追記専用）", "CSVインポート", "スタッフ招待（責任者／スタッフ権限）",
 ];
 
 const COMPARE = [
@@ -76,10 +69,11 @@ const COMPARE = [
   ["スタッフとの共有", "ファイルの受け渡しが必要", "スタッフを招待して同じ台帳を共有（権限は責任者・スタッフ）"],
 ];
 
-const MOCK_ROWS = [
-  ["サンプル A", "犬", "メス", "2022-04-12", "確定"],
-  ["サンプル B", "猫", "オス", "2023-08-03", "確定"],
-  ["サンプル C", "犬", "メス", "2021-11-20", "下書き"],
+const FACTS = [
+  ["5年", "記録台帳・帳簿の保存", "法令上、帳簿・記録台帳は5年間の保存が必要とされています。5年保存の前提で管理します。"],
+  ["第11の2", "定期報告の様式", "環境省の様式第11の2の月別内訳（新規所有数・販売等数など）を、記録から集計してCSVで出力します。"],
+  ["追記専用", "監査ログ", "作成・変更・確定の履歴を追記専用で残します。"],
+  ["CSV", "データの持ち出し", "出力・印刷はいつでも可能です。閲覧のみの状態でも行えます。"],
 ];
 
 const FAQ = [
@@ -112,151 +106,274 @@ export default async function LandingPage() {
     "@type": "FAQPage",
     mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   };
+  const deadlineText = dl.days === 0 ? "本日が次回の定期報告の締切日" : `次回の定期報告の締切まであと${dl.days}日`;
+
+  const tabs = [
+    {
+      id: "record", label: "記録する", title: "日々の記録を、確定台帳と下書きに分けて残す",
+      body: (
+        <>
+          <p>個体の情報、預かり・販売・貸出し・展示・訓練・譲受の取引・保管記録、清掃・消毒・巡回の日次記録を入力します。</p>
+          <p>必須項目が足りない記録は下書きにとどめ、確定した台帳と分けて管理します。既存の台帳はCSVで取り込めます。</p>
+        </>
+      ),
+      visual: <RecordMock />,
+    },
+    {
+      id: "total", label: "集計する", title: "定期報告の集計と、繁殖の基準を自動で",
+      body: (
+        <>
+          <p>年度を選ぶと、頭数と取引件数を集計し、様式第11の2の月別内訳（新規所有数・販売等数など）をCSVで出力できます。</p>
+          <p>繁殖台帳では、犬の生涯出産回数や、犬・猫の交配時の年齢が基準を超えそうなときに警告します。</p>
+        </>
+      ),
+      visual: <ReportMock />,
+    },
+    {
+      id: "export", label: "出力する", title: "立入検査には、期間を指定してそのまま出す",
+      body: (
+        <>
+          <p>期間を指定して全台帳をCSVで出力、またはそのまま印刷できます。</p>
+          <p>作成・変更・確定の履歴は監査ログに追記専用で残るため、記録の経緯をたどれます。</p>
+        </>
+      ),
+      visual: <ExportMock />,
+    },
+  ];
+
   return (
-    <>
-      <header className="lp-header">
-        <div className="inner">
-          <span className="brand">🐾 {SITE_NAME}</span>
-          <nav aria-label="メイン">
+    <div className="ld">
+      <header className="ld-header">
+        <div className="ld-wrap ld-header-in">
+          <Link href="/" className="ld-brand" aria-label={`${SITE_NAME} トップ`}><LogoMark />{SITE_NAME}</Link>
+          <nav aria-label="メイン" className="ld-nav">
             {signedIn ? (
-              <Link className="btn" href="/dashboard">ダッシュボードへ</Link>
+              <Link className="ld-btn ld-btn-sm" href="/dashboard">ダッシュボードへ</Link>
             ) : (
               <>
-                <Link href="/login">ログイン</Link>
-                <TrackedLink className="btn" href="/signup" track={ctaTrack("lp_header")}>無料で始める</TrackedLink>
+                <Link className="ld-navlink" href="/login">ログイン</Link>
+                <TrackedLink className="ld-btn ld-btn-sm" href="/signup" track={ctaTrack("lp_header")}>
+                  <span className="ld-hide-sm">{TRIAL_DAYS}日間</span>無料ではじめる
+                </TrackedLink>
               </>
             )}
           </nav>
         </div>
       </header>
-      <main className="lp">
-        <p className="lp-deadline">
-          {dl.days === 0
-            ? `本日 ${dl.label} は定期報告の締切日です（前年度分）。`
-            : `次回の定期報告の締切（${dl.label}）まであと ${dl.days} 日です。日々の記録から集計できます。`}
-        </p>
-        <section className="lp-hero">
-          <h1>第一種動物取扱業者の台帳記録と定期報告を、ひとつのアプリで</h1>
-          <p className="lead">
-            ペットホテル・販売・ブリーダーなどの事業者向け。法定台帳の記録と5年保存、立入検査用の出力、定期報告（様式第11の2）の集計までをまとめて行えます。
-          </p>
-          <div className="actions">
-            {signedIn ? (
-              <Link className="btn" href="/dashboard">ダッシュボードへ</Link>
-            ) : (
-              <>
-                <TrackedLink className="btn" href="/signup" track={ctaTrack("lp_hero")}>無料で始める</TrackedLink>
-                <Link className="btn secondary" href="/login">ログイン</Link>
-              </>
+
+      <main className="ld-main">
+        <section className="ld-hero" aria-labelledby="ld-h1">
+          <div className="ld-wrap">
+            <ul className="ld-facts" aria-label="サービスの要点">
+              <li>様式第11の2の定期報告に対応</li>
+              <li>記録は5年保存の前提で管理</li>
+              <li className="ld-fact-deadline">{deadlineText}（{dl.label}）</li>
+            </ul>
+            <h1 id="ld-h1">第一種動物取扱業のための、法定記録台帳。</h1>
+            <p className="ld-lead">
+              ペットホテル・トリミング・シッター、販売、ブリーダー、貸出し、展示、訓練、譲受飼養まで。日々の記録から、定期報告の集計までをひとつにまとめます。
+            </p>
+            <div className="ld-actions">
+              {signedIn ? (
+                <Link className="ld-btn ld-btn-lg" href="/dashboard">ダッシュボードへ</Link>
+              ) : (
+                <>
+                  <TrackedLink className="ld-btn ld-btn-lg" href="/signup" track={ctaTrack("lp_hero")}>{TRIAL_DAYS}日間無料ではじめる</TrackedLink>
+                  <a className="ld-btn ld-btn-lg ld-btn-ghost" href="#price">料金を見る</a>
+                </>
+              )}
+            </div>
+            {!signedIn && (
+              <p className="ld-note-small">クレジットカード不要 ／ 自動で有料に移行しません ／ {PRICE_LABEL}</p>
             )}
           </div>
-          <p className="muted">{PRICE_LABEL}・{TRIAL_DAYS}日間無料。カード登録なしで始められます。</p>
-          <figure className="lp-shot">
-            <div className="lp-shot-frame" aria-hidden="true">
-              <div className="lp-shot-bar"><span /><span /><span /></div>
-              <div className="lp-shot-body">
-                <div className="lp-shot-title">個体台帳</div>
-                <div className="table-wrap">
-                  <table>
-                    <thead><tr><th>名前</th><th>種</th><th>性別</th><th>生年月日</th><th>状態</th></tr></thead>
-                    <tbody>
-                      {MOCK_ROWS.map(([n, sp, g, b, st]) => (
-                        <tr key={n}><td>{n}</td><td>{sp}</td><td>{g}</td><td>{b}</td><td><span className={st === "確定" ? "badge ok" : "badge warn"}>{st}</span></td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+          <div className="ld-wrap ld-stage-wrap">
+            <div className="ld-stage">
+              <div className="ld-stage-clip"><HeroMock /></div>
+              <div className="ld-float ld-float-a" aria-hidden="true">
+                <span className="ld-pill ld-pill-warn">繁殖警告</span>
+                <p><b>モカ</b>の生涯出産回数が、上限の6回に達しています。</p>
+              </div>
+              <div className="ld-float ld-float-b" aria-hidden="true">
+                <span className="ld-pill ld-pill-ok">集計済み</span>
+                <p>定期報告の期限まで<b>あと{dl.days}日</b>。月別内訳をCSVで出力できます。</p>
               </div>
             </div>
-            <figcaption className="muted">画面イメージ（表示は架空のデータです）</figcaption>
-          </figure>
-        </section>
-
-        <section aria-label="信頼の根拠">
-          <ul className="lp-trust">
-            {TRUST.map(([k, v]) => (<li key={k}><strong>{k}</strong><span>{v}</span></li>))}
-          </ul>
-        </section>
-
-        <section>
-          <h2>こんなお悩みはありませんか</h2>
-          <div className="grid">
-            {PAINS.map(([t, d]) => (<div className="card" key={t}><h3>{t}</h3><p>{d}</p></div>))}
+            <p className="ld-caption">画面イメージ（表示は架空のデータです）</p>
           </div>
         </section>
 
-        <section>
-          <h2>どうぶつ台帳でできること</h2>
-          <div className="grid">
-            {FEATURES.map(([t, d]) => (<div className="card" key={t}><h3>{t}</h3><p>{d}</p></div>))}
+        <section className="ld-section ld-soft" aria-labelledby="ld-industry">
+          <div className="ld-wrap">
+            <p className="ld-eyebrow">対象の業種</p>
+            <h2 id="ld-industry" className="ld-reveal">自分の業種の台帳として、そのまま使えます</h2>
+            <ul className="ld-chips" aria-label="対応する業種">
+              {INDUSTRY_CHIPS.map((c) => (<li key={c}>{c}</li>))}
+            </ul>
+            <div className="ld-cols3">
+              {INDUSTRIES.map(([t, sub, d]) => (
+                <div className="ld-col" key={t}>
+                  <h3>{t}</h3>
+                  <p className="ld-sub">{sub}</p>
+                  <p>{d}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
-        <section>
-          <h2>使い方は3ステップ</h2>
-          <ol className="grid lp-steps">
-            {STEPS.map(([t, d], i) => (<li className="card" key={t}><span className="lp-step-no" aria-hidden="true">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>))}
-          </ol>
+        <section className="ld-section" aria-labelledby="ld-worry">
+          <div className="ld-wrap">
+            <p className="ld-eyebrow">よくある不安と、その解決</p>
+            <h2 id="ld-worry" className="ld-reveal">法定の記録で、手が止まりやすいところ</h2>
+            <div className="ld-worries">
+              {WORRIES.map(([big, q, a]) => (
+                <div className="ld-worry ld-reveal" key={big}>
+                  <h3 className="ld-big">{big}</h3>
+                  <p className="ld-q"><span className="ld-tag">不安</span>{q}</p>
+                  <p className="ld-a"><span className="ld-tag ld-tag-a">解決</span>{a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <section>
-          <h2>紙・Excel管理との比較</h2>
-          <div className="card table-wrap">
-            <table className="lp-compare">
+        <section className="ld-section ld-soft" aria-labelledby="ld-features">
+          <div className="ld-wrap">
+            <p className="ld-eyebrow">できること</p>
+            <h2 id="ld-features" className="ld-reveal">記録する、集計する、出力する</h2>
+            <LpTabs tabs={tabs} />
+            <p className="ld-more">
+              ほかにも、CSVインポート、スタッフ招待（責任者／スタッフ権限）、追記専用の監査ログに対応しています。
+            </p>
+          </div>
+        </section>
+
+        <section className="ld-section" aria-labelledby="ld-steps">
+          <div className="ld-wrap">
+            <p className="ld-eyebrow">はじめかた</p>
+            <h2 id="ld-steps" className="ld-reveal">使い方は3ステップ</h2>
+            <ol className="ld-steps">
+              {STEPS.map(([t, d], i) => (
+                <li key={t}>
+                  <span className="ld-stepno" aria-hidden="true">0{i + 1}</span>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="ld-section ld-soft" id="price" aria-labelledby="ld-price">
+          <div className="ld-wrap">
+            <p className="ld-eyebrow">料金</p>
+            <h2 id="ld-price" className="ld-reveal">料金は、ひとつだけ</h2>
+            <div className="ld-pricecard">
+              <div className="ld-priceleft">
+                <p className="ld-pricenum"><span className="ld-yen">月額</span>980<span className="ld-yen">円（税込）</span></p>
+                <p className="ld-pricetrial">登録から{TRIAL_DAYS}日間は無料</p>
+                <p className="ld-sub">有料の登録後は1か月ごとの自動更新で、設定画面からいつでも解約できます。解約後も、次の課金日の前日まで利用できます。</p>
+                {!signedIn && (
+                  <TrackedLink className="ld-btn ld-btn-lg" href="/signup" track={ctaTrack("lp_price")}>{TRIAL_DAYS}日間無料ではじめる</TrackedLink>
+                )}
+                <p className="ld-note-small">詳しくは<Link href="/legal/tokushoho">特定商取引法に基づく表記</Link>をご確認ください。</p>
+              </div>
+              <div className="ld-priceright">
+                <h3>含まれるもの</h3>
+                <ul className="ld-checklist">
+                  {INCLUDED.map((x) => (<li key={x}><CheckIcon />{x}</li>))}
+                </ul>
+                <h3>あんしんのために</h3>
+                <ul className="ld-checklist">
+                  <li><CheckIcon />カード登録なしで始められ、登録しなければ課金されません</li>
+                  <li><CheckIcon />無料期間が終わっても自動で有料に移行せず、閲覧のみになります</li>
+                  <li><CheckIcon />閲覧のみの状態でも、閲覧・CSV出力・印刷ができます</li>
+                  <li><CheckIcon />閲覧のみから90日後にデータを削除します（削除前にCSVで出力できます）</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="ld-section" aria-labelledby="ld-compare">
+          <div className="ld-wrap">
+            <p className="ld-eyebrow">比較</p>
+            <h2 id="ld-compare" className="ld-reveal">紙・Excel管理との比較</h2>
+            <table className="ld-compare">
               <caption className="sr-only">紙・Excelでの管理とどうぶつ台帳の比較</caption>
               <thead><tr><th scope="col">項目</th><th scope="col">紙・Excel管理</th><th scope="col">{SITE_NAME}</th></tr></thead>
               <tbody>
-                {COMPARE.map(([k, a, b]) => (<tr key={k}><th scope="row">{k}</th><td>{a}</td><td>{b}</td></tr>))}
+                {COMPARE.map(([k, a, b]) => (
+                  <tr key={k}>
+                    <th scope="row">{k}</th>
+                    <td data-label="紙・Excel管理">{a}</td>
+                    <td data-label={SITE_NAME}>{b}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         </section>
 
-        <section>
-          <h2>業種別の使い方</h2>
-          <div className="grid">
-            {INDUSTRIES.map(([t, sub, d]) => (<div className="card" key={t}><h3>{t}</h3><p className="muted">{sub}</p><p>{d}</p></div>))}
+        <section className="ld-section ld-soft" aria-labelledby="ld-trust">
+          <div className="ld-wrap">
+            <p className="ld-eyebrow">法令と記録の根拠</p>
+            <h2 id="ld-trust" className="ld-reveal">法令の数字に合わせて、記録を設計しています</h2>
+            <div className="ld-trustgrid">
+              {FACTS.map(([big, t, d]) => (
+                <div className="ld-fact" key={big}>
+                  <p className="ld-big">{big}</p>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </div>
+              ))}
+            </div>
+            <p className="ld-legal">
+              本サービスは記録・集計の支援ツールであり、法令の遵守を保証するものではなく、法的助言でもありません。法令の数値・期限・基準は変更されることがあります。最終確認は自治体および
+              <a href={ENV_TRADER_URL} target="_blank" rel="noreferrer">環境省「第一種動物取扱業者の規制」</a>の最新の案内で行ってください。
+            </p>
           </div>
         </section>
 
-        <section>
-          <h2>料金</h2>
-          <div className="card lp-price">
-            <div className="big">月額980円<span className="muted">（税込）</span></div>
-            <ul>
-              <li>登録日から{TRIAL_DAYS}日間は無料トライアル。カード登録なしで始められます</li>
-              <li>カードを登録しなければ課金されません。無料期間の終了後は閲覧のみになります（閲覧・CSV出力・印刷は可能）</li>
-              <li>1か月ごとの自動更新。設定画面からいつでも解約でき、解約後も次の課金日の前日まで利用できます</li>
-            </ul>
-            <p className="muted">詳しくは<Link href="/legal/tokushoho">特定商取引法に基づく表記</Link>をご確認ください。</p>
-            {!signedIn && <TrackedLink className="btn" href="/signup" track={ctaTrack("lp_price")}>無料で始める</TrackedLink>}
+        <section className="ld-section" aria-labelledby="ld-faq">
+          <div className="ld-wrap ld-narrow">
+            <p className="ld-eyebrow">FAQ</p>
+            <h2 id="ld-faq" className="ld-reveal">よくある質問</h2>
+            <div className="ld-faq">
+              {FAQ.map(([q, a]) => (
+                <details key={q}><summary>{q}</summary><p>{a}</p></details>
+              ))}
+            </div>
           </div>
-        </section>
-
-        <section>
-          <h2>よくある質問</h2>
-          {FAQ.map(([q, a]) => (
-            <details className="card" key={q}><summary>{q}</summary><p>{a}</p></details>
-          ))}
-          <p className="muted">
-            法令の数値・期限・基準は変更されることがあります。最終確認は自治体および
-            <a href={ENV_TRADER_URL} target="_blank" rel="noreferrer">環境省「第一種動物取扱業者の規制」</a>の最新の案内で行ってください。本サービスは記録・集計の支援ツールであり、法的助言ではありません。
-          </p>
         </section>
 
         {!signedIn && (
-          <section className="lp-final">
-            <h2>まずは{TRIAL_DAYS}日間、無料で試せます</h2>
-            <p>カード登録は不要です。日々の記録から定期報告の集計まで、実際の画面で確かめてください。</p>
-            <TrackedLink className="btn" href="/signup" track={ctaTrack("lp_final")}>無料で始める</TrackedLink>
+          <section className="ld-section ld-soft ld-final" aria-labelledby="ld-final">
+            <div className="ld-wrap">
+              <h2 id="ld-final">{TRIAL_DAYS}日間、無料で記録をはじめましょう</h2>
+              <p>{PRICE_LABEL}。カード登録は不要で、自動で有料に移行することもありません。</p>
+              <TrackedLink className="ld-btn ld-btn-lg" href="/signup" track={ctaTrack("lp_final")}>{TRIAL_DAYS}日間無料ではじめる</TrackedLink>
+            </div>
           </section>
         )}
-
-        <section className="lp-operator">
-          <p className="muted">運営: {OPERATOR.name} ／ お問い合わせ: {OPERATOR.email} ／ <Link href="/help">ヘルプ</Link></p>
-        </section>
       </main>
+
+      <footer className="ld-footer">
+        <div className="ld-wrap ld-footer-in">
+          <div>
+            <p className="ld-brand"><LogoMark />{SITE_NAME}</p>
+            <p className="ld-sub">運営: {OPERATOR.name}</p>
+            <p className="ld-sub">お問い合わせ: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a></p>
+          </div>
+          <nav aria-label="フッター" className="ld-footnav">
+            <Link href="/help">ヘルプ</Link>
+            {LEGAL_DOCS.map((d) => (<Link key={d.slug} href={`/legal/${d.slug}`}>{d.title}</Link>))}
+            <a href={ENV_TRADER_URL} target="_blank" rel="noreferrer">環境省の案内</a>
+          </nav>
+        </div>
+      </footer>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
-    </>
+    </div>
   );
 }
