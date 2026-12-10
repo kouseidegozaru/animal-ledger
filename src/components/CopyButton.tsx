@@ -15,7 +15,7 @@ export default function CopyButton({ path, label = "リンクをコピー" }: { 
           setDone(true);
           setTimeout(() => setDone(false), 2000);
         } catch {
-          window.prompt("コピーしてください", `${window.location.origin}${path}`);
+          window.prompt("こちらをコピーしてください", `${window.location.origin}${path}`);
         }
       }}
     >

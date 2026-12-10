@@ -19,9 +19,9 @@ export async function startCheckout() {
   const ctx = await requireOwner("members:manage", BACK);
   const stripe = getStripe();
   const env = stripeEnv();
-  if (!stripe || !env) return fail("現在準備中です");
+  if (!stripe || !env) return fail("ただいま準備中です");
   const { business, subscription, user } = ctx;
-  if (subscription?.status === "active" || subscription?.status === "trialing") return fail("すでにプランが有効です");
+  if (subscription?.status === "active" || subscription?.status === "trialing") return fail("すでにプランに加入しています");
 
   const base = await origin();
   const trialDays = checkoutTrialDays(business.created_at, new Date());
@@ -55,9 +55,9 @@ export async function startCheckout() {
 export async function openPortal() {
   const ctx = await requireOwner("members:manage", BACK);
   const stripe = getStripe();
-  if (!stripe) return fail("現在準備中です");
+  if (!stripe) return fail("ただいま準備中です");
   const customer = ctx.subscription?.stripe_customer_id;
-  if (!customer) return fail("契約情報が見つかりません");
+  if (!customer) return fail("ご契約の情報が見つかりませんでした");
   let url: string | null = null;
   try {
     const session = await stripe.billingPortal.sessions.create({ customer, return_url: `${await origin()}${BACK}` });

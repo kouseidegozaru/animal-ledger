@@ -93,9 +93,9 @@ export interface Form11_2 {
   approximationNote: string;
 }
 
-export const DEATH_NOTE = "死亡は記録種別が未対応のため 0（今後の課題）";
+export const DEATH_NOTE = "死亡数は、記録の種別に「死亡」がないため0としています（今後の課題）";
 export const APPROXIMATION_NOTE =
-  "年度当初・年度末の所有数は、個体台帳の入手日（acquired_on）が各日までにある確定済み個体の頭数による近似です（譲渡・死亡による所有の終了は反映されません）";
+  "年度当初と年度末の所有数は、個体台帳の入手日がそれぞれの日以前にある、確定済み個体の頭数から求めた近似値です（譲渡や死亡で所有が終わった分は反映されません）";
 
 export interface ReportRow {
   category: string;
@@ -226,7 +226,7 @@ export function reportDeadlineOf(fiscalYear: number): string {
 // ---------------------------------------------------------------- 承認ゲート
 
 export class ApprovalRequiredError extends Error {
-  constructor(message = "定期報告の提出済み化には、確認画面での明示的な承認が必要です") {
+  constructor(message = "定期報告を提出済みにするには、確認画面で内容を確認し、承認してください") {
     super(message);
     this.name = "ApprovalRequiredError";
   }
@@ -267,12 +267,12 @@ export interface HumanConfirmation {
 
 export function grantApproval(request: SubmissionRequest, confirmation: HumanConfirmation, now: () => Date = () => new Date()): Approval {
   if (confirmation.acknowledged !== true) throw new ApprovalRequiredError();
-  if (!confirmation.approvedBy) throw new ApprovalRequiredError("承認者が特定できません");
+  if (!confirmation.approvedBy) throw new ApprovalRequiredError("承認したユーザーを確認できませんでした");
   if (confirmation.shownDigest !== request.digest) {
-    throw new ApprovalRequiredError("確認画面を表示した後に集計内容が変わりました。もう一度内容を確認してください");
+    throw new ApprovalRequiredError("確認画面を表示したあとに集計内容が変わりました。もう一度内容をご確認ください");
   }
   if (request.draftCount > 0 && confirmation.acknowledgedDrafts !== true) {
-    throw new ApprovalRequiredError("集計に含まれていない下書きの記録があります。内容を確認し、そのことを承認してください");
+    throw new ApprovalRequiredError("集計に含まれていない下書きの記録があります。内容をご確認のうえ、下書きを除いた集計であることを承認してください");
   }
   const approval = Object.freeze({
     fiscalYear: request.fiscalYear,
@@ -304,7 +304,7 @@ export async function finalizeSubmission(
   // 2. 承認後に集計が変わっていないこと（承認は「あの内容」に対するもの）
   const digest = digestSummary(summary);
   if (approval.digest !== digest || approval.fiscalYear !== summary.fiscalYear) {
-    throw new ApprovalRequiredError("承認された内容と現在の集計が一致しません");
+    throw new ApprovalRequiredError("承認した内容と現在の集計が一致しません。もう一度内容をご確認ください");
   }
   await deps.store.submitConfirmed({ businessId: args.businessId, fiscalYear: summary.fiscalYear, summary, digest });
   await deps.audit.record({

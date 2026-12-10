@@ -54,7 +54,7 @@ export function SavedNotice({ saved, error }: { saved?: string; error?: string }
   if (saved === "draft") {
     return (
       <div className="notice warn">
-        必須項目や形式に不備があるため<strong>下書き</strong>として保存しました。下書きは確定台帳・定期報告の集計に含まれません。一覧から編集して不備を解消してください。
+        必須項目が足りないか、入力形式が正しくないため、<strong>下書き</strong>として保存しました。下書きは、確定した台帳や定期報告の集計には含まれません。一覧から編集して、不足している項目を入力してください。
       </div>
     );
   }

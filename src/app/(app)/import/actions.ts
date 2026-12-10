@@ -56,7 +56,7 @@ export async function importAction(_prev: ImportState, fd: FormData): Promise<Im
   for (const { line, raw } of parsed.rows) {
     const label = rowLabel(kind, raw);
     if (isBlankRow(raw)) {
-      rows.push({ line, label, outcome: "error", issues: [], error: "空の行です（スキップ）" });
+      rows.push({ line, label, outcome: "error", issues: [], error: "空の行のため読み飛ばしました" });
       continue;
     }
     try {

@@ -14,7 +14,7 @@ export async function acceptInvite(fd: FormData) {
   if (!auth.user) redirect(`/login?next=${encodeURIComponent(`/invite/${token}`)}`);
   const { data, error } = await supabase.rpc("accept_business_invite", { p_token: token });
   if (error || !data) {
-    redirect(`/invite/${token}?error=${encodeURIComponent(error?.message ?? "参加できませんでした")}`);
+    redirect(`/invite/${token}?error=${encodeURIComponent(error?.message ?? "参加できませんでした。時間をおいてもう一度お試しください")}`);
   }
   // 参加の監査記録（参加者本人が actor）
   await new AuditAgent(supabaseAuditStore(supabase)).record({

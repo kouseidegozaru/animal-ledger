@@ -20,7 +20,7 @@ export default async function OpengraphImage() {
       >
         <div style={{ fontSize: 112, fontWeight: 700, display: "flex" }}>どうぶつ台帳</div>
         <div style={{ marginTop: 24, fontSize: 48, display: "flex" }}>第一種動物取扱業者のための法定台帳</div>
-        <div style={{ marginTop: 16, fontSize: 32, color: "#e4f2ea", display: "flex" }}>記録・5年保存・立入対応・定期報告の自動集計</div>
+        <div style={{ marginTop: 16, fontSize: 32, color: "#e4f2ea", display: "flex" }}>記録・5年保存・立入検査対応・定期報告の自動集計</div>
         <div style={{ marginTop: 56, fontSize: 28, color: "#e4f2ea", display: "flex" }}>animal-ledger.app</div>
       </div>
     ),

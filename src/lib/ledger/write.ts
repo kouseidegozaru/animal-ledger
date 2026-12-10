@@ -42,14 +42,14 @@ export async function saveLedgerRecord<T extends object>(
     if (!before) throw new Error("対象の記録が見つかりません");
     previousStatus = before.status;
     const { error } = await supabase.from(table).update(row).eq("id", id).eq("business_id", business.id);
-    if (error) throw new Error(`保存に失敗しました: ${error.message}`);
+    if (error) throw new Error(`保存できませんでした：${error.message}`);
   } else {
     const { data, error } = await supabase
       .from(table)
       .insert({ ...row, business_id: business.id })
       .select("id")
       .single();
-    if (error || !data) throw new Error(`保存に失敗しました: ${error?.message ?? "不明なエラー"}`);
+    if (error || !data) throw new Error(`保存できませんでした：${error?.message ?? "不明なエラー"}`);
     id = data.id as string;
   }
 

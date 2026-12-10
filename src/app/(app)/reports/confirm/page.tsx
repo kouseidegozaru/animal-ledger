@@ -15,7 +15,7 @@ export default async function ConfirmReportPage({ searchParams }: { searchParams
   const already = submission?.status === "submitted";
   return (
     <>
-      <PageHeader title={`${year}年度 定期報告の提出済み化（確認）`} desc="承認ゲート: 内容を確認し、明示的に承認した場合のみ「提出済み」になります。" />
+      <PageHeader title={`${year}年度 定期報告の提出済み化（確認）`} desc="内容を確認して承認した場合だけ「提出済み」になります。" />
       {sp.error && <div className="notice danger">{sp.error}</div>}
       <div className="card">
         <h2>承認する集計内容</h2>
@@ -31,7 +31,7 @@ export default async function ConfirmReportPage({ searchParams }: { searchParams
           <input type="hidden" name="digest" value={digestSummary(summary)} />
           {summary.draftCount > 0 && (
             <p>
-              <label><input type="checkbox" name="acknowledged_drafts" /> 集計に含まれていない下書き{summary.draftCount}件があることを理解しています</label>
+              <label><input type="checkbox" name="acknowledged_drafts" /> 集計に含まれていない下書きが{summary.draftCount}件あることを確認しました</label>
             </p>
           )}
           <p>

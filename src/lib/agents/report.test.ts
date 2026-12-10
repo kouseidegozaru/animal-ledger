@@ -139,7 +139,7 @@ describe("Report: 様式第11の2 月別内訳", () => {
     expect(csv).toContain("販売等数,5月,2");
     expect(csv).toContain("死亡数,3月,0");
     expect(csv).toContain("年度末所有数,,4");
-    expect(csv).toContain("死亡は記録種別が未対応のため 0（今後の課題）");
+    expect(csv).toContain("死亡数は、記録の種別に「死亡」がないため0としています（今後の課題）");
   });
   it("digest（承認ゲート）に月別内訳が含まれ、変わると digest も変わる", () => {
     const d1 = digestSummary(summarizeReport(2026, recs, ani));

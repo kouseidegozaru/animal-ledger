@@ -77,14 +77,14 @@ export function evaluateBreeding(mother: MotherInfo, history: BreedingHistory[],
   const isCat = mother.species === "cat";
 
   if (mother.sex === "male") {
-    out.push({ level: "error", code: "mother_not_female", message: "母個体がオスとして登録されています" });
+    out.push({ level: "error", code: "mother_not_female", message: "母個体の性別が「オス」になっています" });
   }
 
   if (candidate.cesarean && !candidate.vet_certificate) {
     out.push({
       level: "warning",
       code: "cesarean_no_certificate",
-      message: "帝王切開ですが、獣医師の出生証明書・診断書が「無」です。取得・保管を確認してください（証明書・診断書は5年間保存が必要です）",
+      message: "帝王切開の記録ですが、獣医師の出生証明書・診断書が「無」になっています。取得と保管をご確認ください（証明書・診断書は5年間保存が必要です）",
     });
   }
 
@@ -92,14 +92,14 @@ export function evaluateBreeding(mother: MotherInfo, history: BreedingHistory[],
   if (isDog) {
     pushLifetimeWarnings(out, existing, candidate);
   } else if (isCat) {
-    out.push({ level: "info", code: "no_lifetime_limit", message: "猫には生涯出産回数の上限規定はありません（交配年齢の基準は適用されます）" });
+    out.push({ level: "info", code: "no_lifetime_limit", message: "猫には生涯出産回数の上限はありません（交配年齢の基準は猫にも適用されます）" });
   }
 
   // 交配年齢は犬・猫に適用（交配日が無ければ出産日で代用せず、評価しない）
   if (isDog || isCat) {
     if (candidate.mating_date) pushAgeWarnings(out, mother, candidate, isDog);
   } else {
-    out.push({ level: "info", code: "age_rule_not_applicable", message: "犬・猫以外のため、生涯出産回数・交配年齢の基準チェックは対象外です" });
+    out.push({ level: "info", code: "age_rule_not_applicable", message: "犬・猫以外の動物のため、生涯出産回数と交配年齢のチェックは行いません" });
   }
   return out;
 }
@@ -124,7 +124,7 @@ function pushLifetimeWarnings(out: BreedingWarning[], existing: number, candidat
       out.push({
         level: "error",
         code: "mating_blocked_at_limit",
-        message: `既に生涯出産回数が上限（${DOG_LIFETIME_BIRTH_LIMIT}回）に達しています。交配は基準に反する可能性があります`,
+        message: `すでに生涯出産回数が上限（${DOG_LIFETIME_BIRTH_LIMIT}回）に達しています。交配は基準に反する可能性があります`,
       });
     } else if (existing === DOG_LIFETIME_BIRTH_LIMIT - 1) {
       out.push({
@@ -151,14 +151,14 @@ function pushAgeWarnings(out: BreedingWarning[], mother: MotherInfo, candidate: 
       level: "warning",
       code: "mating_too_old",
       message: proof
-        ? `交配時の年齢が満${years}歳です。満7歳時点の出産回数証明がある場合でも、満8歳未満までが基準です`
-        : `交配時の年齢が満${years}歳です。基準は6歳以下です（満7歳時点で生涯出産回数が${threshold}回未満である証明がある場合は満8歳未満まで可）`,
+        ? `交配時の年齢が満${years}歳です。満7歳時点の出産回数の証明があっても、満8歳未満までが基準です`
+        : `交配時の年齢が満${years}歳です。基準は6歳以下です（満7歳時点で生涯出産回数が${threshold}回未満であることの証明があれば、満8歳未満まで可能です）`,
     });
   } else if (months < MATING_YOUNG_NOTE_MONTHS) {
     out.push({
       level: "info",
       code: "mating_young_note",
-      message: `交配時の月齢が${months}か月です。これは法令の基準ではなく一般的な注意喚起です（法令に交配年齢の下限の規定はありません）`,
+      message: `交配時の月齢は${months}か月です。これは法令の基準ではなく一般的な注意喚起です（法令では交配年齢の下限は定められていません）`,
     });
   }
 }

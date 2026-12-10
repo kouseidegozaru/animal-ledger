@@ -71,7 +71,7 @@ export function parseCsv(input: string): string[][] {
       endRow();
     } else cell += ch;
   }
-  if (inQuotes) throw new Error("引用符(\")が閉じていません");
+  if (inQuotes) throw new Error("引用符（\"）が閉じていません。CSVの形式をご確認ください");
   if (cell !== "" || row.length > 0 || wasQuoted) endRow();
   return rows;
 }

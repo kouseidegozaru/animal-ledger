@@ -28,7 +28,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <div className="card">
         <h2>{year}年度の集計</h2>
         {summary.draftCount > 0 && (
-          <div className="notice warn">この年度に<strong>下書き{summary.draftCount}件</strong>があります。下書きは集計に含まれません。「取引・保管」で不備を解消してください。</div>
+          <div className="notice warn">この年度に<strong>下書き{summary.draftCount}件</strong>があります。下書きは集計に含まれません。「取引・保管」で不足している項目を入力してください。</div>
         )}
         <SummaryTable summary={summary} />
         <div className="actions" style={{ marginTop: "1rem" }}>
@@ -38,10 +38,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           ) : can(ctx.role, "report:submit") ? (
             <LinkButton href={`/reports/confirm?year=${year}`}>提出済みにする（確認画面へ）</LinkButton>
           ) : (
-            <span className="muted">提出済み化は責任者（owner）のみ行えます。</span>
+            <span className="muted">「提出済み」にする操作は、責任者（owner）だけが行えます。</span>
           )}
         </div>
-        <p className="muted">この画面は集計の準備までです。自治体への実際の報告は、各自治体の指定の方法で行ってください。期限: 毎年5月30日（最終確認は自治体・環境省の最新案内で）。</p>
+        <p className="muted">この画面でできるのは集計までです。自治体への報告は、各自治体が指定する方法で行ってください。期限は毎年5月30日です（最新の内容は自治体・環境省の案内でご確認ください）。</p>
       </div>
     </>
   );

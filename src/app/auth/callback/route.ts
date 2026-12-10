@@ -12,5 +12,5 @@ export async function GET(request: NextRequest) {
     const dest = next && /^\/invite\/[0-9a-fA-F-]{36}$/.test(next) ? next : "/settings?setup=1";
     if (!error) return NextResponse.redirect(new URL(dest, origin));
   }
-  return NextResponse.redirect(new URL("/login?error=" + encodeURIComponent("確認リンクが無効か期限切れです"), origin));
+  return NextResponse.redirect(new URL("/login?error=" + encodeURIComponent("確認リンクが無効か、有効期限が切れています。もう一度ログインしてください"), origin));
 }

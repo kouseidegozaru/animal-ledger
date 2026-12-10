@@ -22,9 +22,9 @@ export default async function BreedingPage({ searchParams }: { searchParams: Pro
     .filter(({ s, mother }) => s.lifetimeBirths > 0 || records.some((r) => r.mother_id === mother.id));
   return (
     <>
-      <PageHeader title="繁殖台帳" desc="交配・出産の記録（5年保存）。犬は生涯出産回数の上限6回、犬・猫は交配時の雌の年齢（満6歳以下が基準）を超えないよう警告します。猫に生涯出産回数の上限規定はありません。" />
+      <PageHeader title="繁殖記録" desc="交配・出産の記録です（5年保存）。犬の生涯出産回数は上限6回、犬・猫の交配時の雌の年齢は満6歳以下が基準で、超えそうなときに警告が出ます。猫には生涯出産回数の上限の規定はありません。" />
       <SavedNotice saved={saved} error={error} />
-      <div className="notice warn no-print">警告の基準値は法令・基準の最終確認が必要です。最終確認は自治体・環境省の最新案内で行ってください（出典: <a href="https://www.env.go.jp/nature/dobutsu/aigo/1_law/trader.html" target="_blank" rel="noreferrer">環境省「第一種動物取扱業者の規制」</a>）。</div>
+      <div className="notice warn no-print">警告の基準は法令で定められています。最新の内容は自治体・環境省の案内でご確認ください（出典: <a href="https://www.env.go.jp/nature/dobutsu/aigo/1_law/trader.html" target="_blank" rel="noreferrer">環境省「第一種動物取扱業者の規制」</a>）。</div>
 
       <TrackedForm action={saveBreeding} className="card stack" track={{ name: "record_created", params: { record_type: "breeding" } }}>
         <Field label="母個体（メスの個体）" name="mother_id" required>
@@ -42,14 +42,14 @@ export default async function BreedingPage({ searchParams }: { searchParams: Pro
           </div>
         </div>
         <Field label="出産後の雌の状態（獣医師の診断結果）" name="vet_diagnosis_note" wide>
-          <textarea id="vet_diagnosis_note" name="vet_diagnosis_note" placeholder="帝王切開の場合は特に、出産後の雌の状態と獣医師の診断結果を記録します" />
+          <textarea id="vet_diagnosis_note" name="vet_diagnosis_note" placeholder="帝王切開の場合は特に、出産後の雌の状態と獣医師の診断結果を記録してください" />
         </Field>
         <div className="field wide">
           <span className="lbl">交配年齢の例外</span>
           <div className="checks">
             <label><input type="checkbox" name="age_exception_proof" /> 満7歳時点の出産回数証明あり</label>
           </div>
-          <p className="muted">交配時の雌の年齢は満6歳以下が基準です。満7歳時点で生涯出産回数が規定未満（犬6回未満／猫10回未満）である証明がある場合は、満8歳未満まで可とされています。</p>
+          <p className="muted">交配時の雌の年齢は満6歳以下が基準です。満7歳時点で生涯出産回数が規定未満（犬6回未満／猫10回未満）である証明がある場合は、満8歳未満まで交配できるとされています。</p>
         </div>
         <Field label="備考" name="notes" wide><textarea id="notes" name="notes" /></Field>
         <div className="field wide"><button className="btn" type="submit">記録する</button></div>
@@ -64,7 +64,7 @@ export default async function BreedingPage({ searchParams }: { searchParams: Pro
             <div key={mother.id} className={`card ${level}`}>
               <h3>{mother.name} <span className="muted">{mother.species ? SPECIES_LABEL[mother.species] : ""}</span></h3>
               <div className="big">{s.lifetimeBirths}<span className="muted"> / {s.limit ?? "—"} 回</span></div>
-              {s.limit === null && <p className="muted">{mother.species === "cat" ? "猫に生涯出産回数の上限規定はありません" : "犬以外は上限チェック対象外です"}</p>}
+              {s.limit === null && <p className="muted">{mother.species === "cat" ? "猫には生涯出産回数の上限の規定はありません" : "犬以外は上限の対象外です"}</p>}
               <WarningList warnings={s.warnings} />
             </div>
           );
@@ -95,7 +95,7 @@ export default async function BreedingPage({ searchParams }: { searchParams: Pro
             })}
           </tbody>
         </table>
-        <p className="muted">上限: 犬の生涯出産回数 {DOG_LIFETIME_BIRTH_LIMIT} 回（猫は規定なし）。交配年齢は満6歳以下が基準（満7歳以上で警告。満7歳時点の出産回数証明があれば満8歳未満まで可）。帝王切開の出生証明書・診断書は5年間保存が必要です。</p>
+        <p className="muted">犬の生涯出産回数の上限は {DOG_LIFETIME_BIRTH_LIMIT} 回です（猫には規定がありません）。交配年齢は満6歳以下が基準です（満7歳以上で警告が出ます。満7歳時点の出産回数証明があれば満8歳未満まで交配できます）。帝王切開の出生証明書・診断書は5年間の保存が必要です。</p>
       </div>
     </>
   );

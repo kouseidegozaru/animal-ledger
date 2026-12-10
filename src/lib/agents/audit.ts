@@ -79,10 +79,10 @@ export function verifyChain(entries: AuditEntry[], anchored = false): ChainVerif
   let prev: string | null = anchored ? GENESIS_HASH : (entries[0]?.prev_hash ?? null);
   for (const [i, e] of entries.entries()) {
     if (e.prev_hash !== prev) {
-      return { ok: false, checked: i, brokenAt: e.entry_hash, reason: "直前エントリとの連鎖が一致しません" };
+      return { ok: false, checked: i, brokenAt: e.entry_hash, reason: "直前の記録とのつながりが一致しません" };
     }
     if (computeEntryHash(e.prev_hash, e) !== e.entry_hash) {
-      return { ok: false, checked: i, brokenAt: e.entry_hash, reason: "内容とハッシュが一致しません（改ざんの可能性）" };
+      return { ok: false, checked: i, brokenAt: e.entry_hash, reason: "内容が記録時のハッシュと一致しません（改ざんされている可能性があります）" };
     }
     prev = e.entry_hash;
   }
@@ -119,6 +119,6 @@ export class AuditAgent {
       // 他の書き込みが先に連鎖を伸ばした: 少し待って最新の prev_hash から作り直す
       await new Promise((r) => setTimeout(r, Math.random() * 15 * (attempt + 1)));
     }
-    throw new Error("監査ログの追記が競合により完了しませんでした");
+    throw new Error("記録が重なったため、監査ログへの追記が完了しませんでした");
   }
 }

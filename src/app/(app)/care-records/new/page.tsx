@@ -8,7 +8,7 @@ export default async function NewCareRecordPage() {
   const { data } = await supabase.from("animals").select("*").eq("business_id", business.id).order("name");
   return (
     <>
-      <PageHeader title="取引・保管記録を登録" desc="必須項目が揃わない場合は下書きとして保存されます。" />
+      <PageHeader title="取引・保管記録を登録" desc="必須項目が足りない場合は下書きとして保存されます。" />
       <CareForm animals={(data ?? []) as AnimalRow[]} />
     </>
   );

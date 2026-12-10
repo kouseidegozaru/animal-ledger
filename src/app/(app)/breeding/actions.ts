@@ -20,7 +20,7 @@ export async function saveBreeding(fd: FormData) {
     const { data: mother } = await ctx.supabase.from("animals").select("*").eq("id", draft.data.mother_id).eq("business_id", ctx.business.id).maybeSingle();
     if (!mother) {
       draft.data.mother_id = null; // 他事業所・存在しない個体は受け付けない（検証で下書きになる）
-      result.issues.push({ field: "mother_id", severity: "error", message: "母個体が個体台帳に見つかりません" });
+      result.issues.push({ field: "mother_id", severity: "error", message: "選んだ母個体が個体台帳に見つかりませんでした" });
       result.status = "draft";
       result.ok = false;
     } else {

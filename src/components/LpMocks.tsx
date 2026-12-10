@@ -49,7 +49,7 @@ export function CheckIcon() {
   );
 }
 
-const SIDE: [string, keyof typeof ICONS][] = [["個体台帳", "animal"], ["取引・保管", "deal"], ["日次記録", "daily"], ["繁殖台帳", "breed"], ["定期報告", "report"], ["立入出力", "export"]];
+const SIDE: [string, keyof typeof ICONS][] = [["個体台帳", "animal"], ["取引・保管", "deal"], ["日次記録", "daily"], ["繁殖記録", "breed"], ["定期報告", "report"], ["立入出力", "export"]];
 
 /** ヒーロー: 繁殖警告が出ている個体と、集計済みの定期報告が読める画面 */
 export function HeroMock() {
@@ -57,20 +57,20 @@ export function HeroMock() {
     <div className="ld-app" aria-hidden="true">
       <div className="ld-app-side">
         <div className="ld-app-brand"><LogoMark />どうぶつ台帳</div>
-        {SIDE.map(([s, ic]) => (<span key={s} className={s === "繁殖台帳" ? "on" : undefined}><Ico name={ic} />{s}</span>))}
+        {SIDE.map(([s, ic]) => (<span key={s} className={s === "繁殖記録" ? "on" : undefined}><Ico name={ic} />{s}</span>))}
       </div>
       <div className="ld-app-main">
         <div className="ld-app-head">
-          <strong>繁殖台帳</strong>
+          <strong>繁殖記録</strong>
           <span className="ld-pill ld-pill-warn">警告 1件</span>
         </div>
         <div className="ld-app-stats">
-          <div><small>在籍の個体</small><b>18</b></div>
+          <div><small>在籍中の個体</small><b>18</b></div>
           <div><small>今年度の取引</small><b>42<i>件</i></b></div>
           <div><small>定期報告</small><b className="ld-accent-text">集計済み</b></div>
         </div>
         <div className="ld-app-table">
-          <div className="ld-app-row ld-app-th"><span>名前</span><span>種</span><span>生涯出産</span><span>状態</span></div>
+          <div className="ld-app-row ld-app-th"><span>名前</span><span>種</span><span>生涯出産回数</span><span>状態</span></div>
           <div className="ld-app-row ld-app-hot"><span className="ld-name"><Av>モ</Av>モカ</span><span>犬</span><span>6 / 6 回</span><span><em className="ld-pill ld-pill-warn">上限</em></span></div>
           <div className="ld-app-row"><span className="ld-name"><Av>コ</Av>ココ</span><span>犬</span><span>3 / 6 回</span><span><em className="ld-pill">記録中</em></span></div>
           <div className="ld-app-row"><span className="ld-name"><Av>ル</Av>ルナ</span><span>猫</span><span>2 回</span><span><em className="ld-pill">記録中</em></span></div>
@@ -91,7 +91,7 @@ export function RecordMock() {
         <div><small>預かり開始</small><span>2026-12-01</span></div>
         <div className="ld-miss"><small>入手先</small><span>未入力</span></div>
       </div>
-      <div className="ld-note ld-note-warn">必須項目が足りないため、下書きとして保存されます。</div>
+      <div className="ld-note ld-note-warn">必須項目が未入力のため、下書きとして保存されます。</div>
       <div className="ld-app-table">
         <div className="ld-app-row ld-app-th ld-rec"><span>記録</span><span>日付</span><span>状態</span></div>
         <div className="ld-app-row ld-rec"><span>預かり</span><span>12/01</span><span><em className="ld-pill ld-pill-warn">下書き</em></span></div>
@@ -123,7 +123,7 @@ export function ReportMock() {
 export function ExportMock() {
   return (
     <div className="ld-panel" aria-hidden="true">
-      <div className="ld-panel-head"><strong>立入検査用CSV出力</strong><span className="ld-pill">期間を指定</span></div>
+      <div className="ld-panel-head"><strong>立入検査用のCSV出力</strong><span className="ld-pill">期間を指定</span></div>
       <div className="ld-form">
         <div><small>開始日</small><span>2026-04-01</span></div>
         <div><small>終了日</small><span>2026-12-10</span></div>

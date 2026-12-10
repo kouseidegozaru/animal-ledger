@@ -5,7 +5,7 @@ import { signup } from "../actions";
 
 export const metadata: Metadata = {
   title: "新規登録（30日間無料）",
-  description: "どうぶつ台帳の新規登録。ペットホテル・販売・ブリーダー向けの動物取扱業 台帳を、登録日から30日間無料でお試しいただけます。カード未登録なら課金されません。",
+  description: "どうぶつ台帳の新規登録。ペットホテル・販売・ブリーダー向けの動物取扱業の台帳を、登録日から30日間無料でお試しいただけます。カードを登録しなければ課金されません。",
   alternates: { canonical: "/signup" },
 };
 

@@ -21,7 +21,7 @@ export default async function InvitePage({
       <div className="card">
         <h1>事業所への招待</h1>
         {!valid ? (
-          <div className="notice danger">招待リンクが正しくありません。</div>
+          <div className="notice danger">この招待リンクは正しくありません。リンクをもう一度ご確認ください。</div>
         ) : !data.user ? (
           <>
             <p>招待を受けるには、<strong>招待されたメールアドレス</strong>でログイン（または新規登録）してください。</p>
@@ -33,7 +33,7 @@ export default async function InvitePage({
         ) : (
           <>
             {error && <div className="notice danger">{error}</div>}
-            <p>{data.user.email} として、招待された事業所に参加します。</p>
+            <p>{data.user.email} でログイン中です。下のボタンから、招待された事業所に参加できます。</p>
             <form action={acceptInvite}>
               <input type="hidden" name="token" value={token} />
               <button className="btn" type="submit">招待を受けて参加する</button>

@@ -29,7 +29,7 @@ export async function submitReport(fd: FormData) {
     if (e instanceof ApprovalRequiredError) {
       redirect(`/reports/confirm?year=${year}&error=${encodeURIComponent(e.message)}`);
     }
-    redirect(`/reports/confirm?year=${year}&error=${encodeURIComponent(e instanceof Error ? e.message : "提出済み化に失敗しました")}`);
+    redirect(`/reports/confirm?year=${year}&error=${encodeURIComponent(e instanceof Error ? e.message : "「提出済み」にできませんでした")}`);
   }
   redirect(`/reports?year=${year}&submitted=1`);
 }

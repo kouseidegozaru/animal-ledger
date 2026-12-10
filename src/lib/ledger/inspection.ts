@@ -56,12 +56,12 @@ export function buildTables(d: InspectionData): Table[] {
   return [
     {
       key: "animals", title: "個体台帳",
-      header: ["名前", "種", "品種", "性別", "生年月日", "マイクロチップ番号", "入手先", "入手日", "備考", "状態"],
+      header: ["名前", "種", "品種", "性別", "生年月日", "マイクロチップ番号", "入手元", "入手日", "備考", "状態"],
       rows: d.animals.map((a) => [a.name, a.species && SPECIES_LABEL[a.species], a.breed, a.sex && SEX_LABEL[a.sex], a.birth_date, a.microchip_no, a.acquired_from, a.acquired_on, a.notes, st(a.status)]),
     },
     {
       key: "care", title: "取引・保管記録台帳",
-      header: ["日付", "種別", "動物名", "種", "相手方", "内容メモ", "保存期限", "状態"],
+      header: ["日付", "種別", "動物名", "種", "相手方", "内容", "保存期限", "状態"],
       rows: d.care.map((r) => {
         const sp = r.animal_id ? animalSpecies.get(r.animal_id) : r.animal_species;
         return [r.record_date, r.record_type && CARE_TYPE_LABEL[r.record_type], (r.animal_id && animalName.get(r.animal_id)) || r.animal_name, sp && SPECIES_LABEL[sp], r.counterparty_name, r.content, r.retain_until, st(r.status)];
@@ -74,7 +74,7 @@ export function buildTables(d: InspectionData): Table[] {
     },
     {
       key: "breeding", title: "繁殖実施状況記録台帳",
-      header: ["母個体", "交配日", "交配相手", "出産日", "出産頭数", "帝王切開", "獣医師証明", "出産後の雌の状態・獣医師の診断結果", "満7歳時点の出産回数証明", "備考", "保存期限", "状態"],
+      header: ["母個体", "交配日", "交配相手", "出産日", "出産頭数", "帝王切開", "獣医師の証明書・診断書", "出産後の雌の状態・獣医師の診断結果", "満7歳時点の出産回数の証明", "備考", "保存期限", "状態"],
       rows: d.breeding.map((r) => [(r.mother_id && animalName.get(r.mother_id)) || null, r.mating_date, r.sire_name, r.birth_date, r.litter_size, r.cesarean, r.vet_certificate, r.vet_diagnosis_note, r.age_exception_proof, r.notes, r.retain_until, st(r.status)]),
     },
     {

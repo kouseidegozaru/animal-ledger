@@ -57,7 +57,7 @@ export function checkoutTrialDays(businessCreatedAt: string | Date, now: Date): 
 }
 
 export const READONLY_MESSAGE =
-  "無料期間が終了しています。設定の「料金・お支払い」からプランを開始すると再び記録できます（閲覧・出力は可能です）。";
+  "無料期間が終了しました。設定の「料金・お支払い」からプランを開始すると、再び記録できるようになります（閲覧と出力は引き続き可能です）。";
 
 export class ReadOnlyError extends Error {
   constructor() {

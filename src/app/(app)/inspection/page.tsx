@@ -14,7 +14,7 @@ export default async function InspectionPage({ searchParams }: { searchParams: P
   const b = ctx.business;
   return (
     <>
-      <PageHeader title="立入出力" desc="立入検査で提示するための一括出力です。期間を指定して CSV 出力または印刷してください。">
+      <PageHeader title="立入出力" desc="立入検査のときに見せるための一括出力です。期間を指定して、CSV 出力や印刷ができます。">
         <PrintButton />
       </PageHeader>
       <form className="card actions no-print" method="get">
@@ -25,7 +25,7 @@ export default async function InspectionPage({ searchParams }: { searchParams: P
         <button className="btn secondary" type="submit">表示</button>
       </form>
       <div className="card actions no-print">
-        <a className="btn" href={`/inspection/csv?${q}`}>全台帳を CSV 一括出力</a>
+        <a className="btn" href={`/inspection/csv?${q}`}>全台帳を CSV で一括出力</a>
         {tables.map((t) => (
           <a key={t.key} className="btn secondary" href={`/inspection/csv?${q}&ledger=${t.key}`}>{t.title}</a>
         ))}

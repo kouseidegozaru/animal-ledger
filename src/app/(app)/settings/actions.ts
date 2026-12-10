@@ -11,7 +11,7 @@ import { supabaseAuditStore } from "@/lib/ledger/stores";
 export async function saveBusiness(fd: FormData) {
   const { supabase, user, business, role } = await requireUser();
   // 既存事業所の設定変更は owner のみ（RLS でも拒否される）。事業所が無い場合の新規作成は誰でも可
-  if (business && !can(role, "business:update")) redirect("/settings?error=" + encodeURIComponent("事業所設定の変更は責任者（owner）のみ可能です"));
+  if (business && !can(role, "business:update")) redirect("/settings?error=" + encodeURIComponent("事業所設定を変更できるのは責任者（owner）だけです"));
   const draft = intakeBusiness(Object.fromEntries(fd), fd.getAll("business_types"));
   const result = validateBusiness(draft);
   if (!result.ok) {

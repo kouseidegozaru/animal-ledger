@@ -5,7 +5,7 @@ import { supabaseEnv } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "ログイン",
-  description: "どうぶつ台帳（動物取扱業の法定台帳アプリ）にログインします。",
+  description: "動物取扱業の法定台帳アプリ「どうぶつ台帳」のログインページです。",
   alternates: { canonical: "/login" },
 };
 

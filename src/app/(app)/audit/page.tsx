@@ -16,11 +16,11 @@ export default async function AuditPage() {
   const verification = verifyChain([...latestFirst].reverse(), latestFirst.length < LIMIT);
   return (
     <>
-      <PageHeader title="監査ログ" desc="台帳の作成・変更・確定の履歴（追記専用・ハッシュ連鎖）。" />
+      <PageHeader title="監査ログ" desc="台帳を作成・変更・確定した履歴です。記録は追記専用で、ハッシュ連鎖により改ざんを検出できます。" />
       <div className={`notice ${verification.ok ? "ok" : "danger"}`}>
         {verification.ok
-          ? `ハッシュ連鎖の検証: 正常（${verification.checked}件を確認${latestFirst.length >= LIMIT ? "・直近分" : ""}）`
-          : `ハッシュ連鎖の検証: 不整合を検出しました（${verification.reason}）`}
+          ? `履歴の整合性チェック: 問題ありません（${verification.checked}件を確認しました${latestFirst.length >= LIMIT ? "・直近分" : ""}）`
+          : `履歴の整合性チェック: 問題が見つかりました（${verification.reason}）`}
       </div>
       <div className="card table-wrap">
         <table>

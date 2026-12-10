@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME} | ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
-  keywords: ["動物取扱業 台帳", "ペットホテル 台帳", "繁殖台帳", "定期報告", "第一種動物取扱業"],
+  keywords: ["動物取扱業 台帳", "ペットホテル 台帳", "繁殖記録", "定期報告", "第一種動物取扱業"],
   applicationName: SITE_NAME,
   openGraph: {
     type: "website", locale: "ja_JP", siteName: SITE_NAME, url: "/",

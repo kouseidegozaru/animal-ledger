@@ -15,7 +15,7 @@ export default async function CareRecordsPage({ searchParams }: { searchParams: 
   const animals = new Map(((animalData ?? []) as Pick<AnimalRow, "id" | "name" | "species">[]).map((a) => [a.id, a]));
   return (
     <>
-      <PageHeader title="取引・保管記録" desc="取引状況・預かりの記録（5年保存）。">
+      <PageHeader title="取引・保管記録" desc="販売・預かりなどの取引の記録です（5年保存）。">
         <LinkButton href="/care-records/new">＋ 記録を登録</LinkButton>
       </PageHeader>
       <SavedNotice saved={saved} error={error} />

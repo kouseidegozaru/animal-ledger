@@ -48,7 +48,7 @@ export default async function DashboardPage() {
       <PageHeader title="ダッシュボード" desc={`${business.name}　${today}`} />
       {ctx.access.level === "readonly" && (
         <div className="notice warn">
-          無料期間が終了しているため、現在は<strong>閲覧のみ</strong>です（記録の追加・編集はできません。閲覧・CSV出力・印刷は引き続き可能です）。
+          無料期間が終了しているため、現在は<strong>閲覧のみ</strong>です（記録の追加・編集はできません。閲覧・CSV出力・印刷は引き続きできます）。
           <Link href="/settings/billing"> 料金・お支払い → </Link>
         </div>
       )}
@@ -57,7 +57,7 @@ export default async function DashboardPage() {
           <h2>今日の日次記録</h2>
           <div className="big">{confirmedToday.length === 0 ? "未記録" : fullyDone ? "記録済み" : "一部未実施"}</div>
           <p className="muted">
-            {confirmedToday.length === 0 ? "清掃・消毒・巡回確認を記録してください。" : fullyDone ? "清掃・消毒・巡回確認がそろっています。" : "未実施の項目があります。"}
+            {confirmedToday.length === 0 ? "清掃・消毒・巡回確認を記録してください。" : fullyDone ? "清掃・消毒・巡回確認はすべて記録済みです。" : "未実施の項目があります。"}
             {logs.length > confirmedToday.length && "（下書きあり）"}
           </p>
           <Link href="/daily-logs">日次記録を開く →</Link>
@@ -69,7 +69,7 @@ export default async function DashboardPage() {
           {warned.slice(0, 3).map(({ a, s }) => (
             <div key={a.id}><strong>{a.name}</strong>（{s.lifetimeBirths}/{s.limit}回）<WarningList warnings={s.warnings} /></div>
           ))}
-          <Link href="/breeding">繁殖台帳を開く →</Link>
+          <Link href="/breeding">繁殖記録を開く →</Link>
         </div>
         <div className={`card ${deadlineClass}`}>
           <h2>定期報告の期限（5月30日）</h2>
@@ -80,7 +80,7 @@ export default async function DashboardPage() {
         <div className={`card ${draftCount > 0 ? "warn" : ""}`}>
           <h2>下書き</h2>
           <div className="big">{draftCount}件</div>
-          <p className="muted">不備のある記録は下書き止まりで、確定台帳・集計に含まれません。</p>
+          <p className="muted">必須項目が足りない記録は下書きのままで、確定した台帳や定期報告の集計には含まれません。</p>
         </div>
       </div>
       <div className="card">

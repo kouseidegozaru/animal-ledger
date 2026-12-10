@@ -9,9 +9,9 @@ import { CheckIcon, ExportMock, HeroMock, LogoMark, Monitor, PhoneMock, RecordMo
 import { ENV_TRADER_URL, LEGAL_DOCS, OPERATOR, PRICE_LABEL, SITE_NAME, TRIAL_DAYS } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "動物取扱業 台帳アプリ｜ペットホテル・繁殖台帳・定期報告 | どうぶつ台帳" },
+  title: { absolute: "動物取扱業 台帳アプリ｜ペットホテル・繁殖記録・定期報告 | どうぶつ台帳" },
   description:
-    "第一種動物取扱業者向けの台帳アプリ。ペットホテル・販売・ブリーダーの取引・保管記録、日次記録、繁殖台帳、定期報告（様式第11の2）の自動集計、立入検査用の出力を、5年保存で管理。月額980円、30日間無料。",
+    "第一種動物取扱業者向けの台帳アプリ。ペットホテル・販売・ブリーダーの取引・保管記録、日次記録、繁殖記録、定期報告（様式第11の2）の自動集計、立入検査用の出力を、5年保存で管理。月額980円、30日間無料。",
   alternates: { canonical: "/" },
 };
 
@@ -59,7 +59,7 @@ const STEPS = [
 ];
 
 const INCLUDED = [
-  "個体台帳・取引・保管記録", "日次記録（清掃・消毒・巡回）", "繁殖台帳と警告", "定期報告の自動集計とCSV出力",
+  "個体台帳・取引・保管記録", "日次記録（清掃・消毒・巡回）", "繁殖記録と警告", "定期報告の自動集計とCSV出力",
   "立入検査用の期間指定CSV・印刷", "監査ログ（追記専用）", "CSVインポート", "スタッフ招待（責任者／スタッフ権限）",
 ];
 
@@ -126,7 +126,7 @@ export default async function LandingPage() {
       body: (
         <>
           <p><J>年度を選ぶと、頭数と取引件数を集計し、様式第11の2の月別内訳（新規所有数・販売等数など）をCSVで出力できます。</J></p>
-          <p><J>繁殖台帳では、犬の生涯出産回数や、犬・猫の交配時の年齢が基準を超えそうなときに警告が出ます。</J></p>
+          <p><J>繁殖記録では、犬の生涯出産回数や、犬・猫の交配時の年齢が基準を超えそうなときに警告が出ます。</J></p>
         </>
       ),
       visual: <ReportMock />,

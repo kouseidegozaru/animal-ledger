@@ -27,12 +27,12 @@ export const IMPORT_SPECS: Record<ImportKind, ImportSpec> = {
   animals: {
     kind: "animals", title: "個体台帳", table: "animals", entityType: "animal", filename: "animals-template.csv",
     columns: [
-      { key: "name", header: "名前", note: "確定には必須", sample: "サンプル太郎" },
-      { key: "species", header: "種", note: "dog / cat / other_mammal / bird / reptile（確定には必須）", sample: "dog" },
+      { key: "name", header: "名前", note: "確定するには必須です", sample: "サンプル太郎" },
+      { key: "species", header: "種", note: "dog / cat / other_mammal / bird / reptile（確定するには必須です）", sample: "dog" },
       { key: "breed", header: "品種", note: "", sample: "柴犬" },
       { key: "sex", header: "性別", note: "male / female / unknown", sample: "male" },
       { key: "birth_date", header: "生年月日", note: "YYYY-MM-DD", sample: "2024-04-01" },
-      { key: "microchip_no", header: "マイクロチップ番号", note: "15桁の数字（ハイフン・空白は除去）", sample: "392123456789012" },
+      { key: "microchip_no", header: "マイクロチップ番号", note: "15桁の数字（ハイフンと空白は取り除かれます）", sample: "392123456789012" },
       { key: "acquired_from", header: "入手元", note: "", sample: "サンプル繁殖場" },
       { key: "acquired_on", header: "入手日", note: "YYYY-MM-DD", sample: "2024-06-01" },
       { key: "notes", header: "備考", note: "", sample: "架空のサンプルデータ" },
@@ -41,11 +41,11 @@ export const IMPORT_SPECS: Record<ImportKind, ImportSpec> = {
   "care-records": {
     kind: "care-records", title: "取引・保管記録", table: "care_records", entityType: "care_record", filename: "care-records-template.csv",
     columns: [
-      { key: "record_date", header: "日付", note: "YYYY-MM-DD（確定には必須）", sample: "2026-04-01" },
-      { key: "record_type", header: "種別", note: "boarding_start / boarding_end / sale / rental / exhibition / training / acquisition（確定には必須）", sample: "boarding_start" },
-      { key: "animal_name", header: "動物名", note: "個体台帳に無い動物の名前（確定には動物名＋動物の種が必要）", sample: "サンプルちゃん" },
+      { key: "record_date", header: "日付", note: "YYYY-MM-DD（確定するには必須です）", sample: "2026-04-01" },
+      { key: "record_type", header: "種別", note: "boarding_start / boarding_end / sale / rental / exhibition / training / acquisition（確定するには必須です）", sample: "boarding_start" },
+      { key: "animal_name", header: "動物名", note: "個体台帳に登録のない動物の名前（確定するには動物名と動物の種の両方が必要です）", sample: "サンプルちゃん" },
       { key: "animal_species", header: "動物の種", note: "dog / cat / other_mammal / bird / reptile", sample: "cat" },
-      { key: "counterparty_name", header: "相手方", note: "飼い主・購入者など（確定には必須）", sample: "サンプル花子" },
+      { key: "counterparty_name", header: "相手方", note: "飼い主・購入者など（確定するには必須です）", sample: "サンプル花子" },
       { key: "content", header: "内容", note: "", sample: "3泊の預かり（架空）" },
     ],
   },
@@ -62,9 +62,9 @@ export function parseImportCsv(kind: ImportKind, text: string): ParsedImport {
   try {
     table = parseCsv(text);
   } catch (e) {
-    return { ok: false, error: `CSV を読み取れませんでした: ${e instanceof Error ? e.message : "不明なエラー"}` };
+    return { ok: false, error: `CSVを読み取れませんでした：${e instanceof Error ? e.message : "不明なエラー"}` };
   }
-  if (table.length === 0) return { ok: false, error: "CSV が空です" };
+  if (table.length === 0) return { ok: false, error: "CSVファイルが空です" };
   const [head, ...body] = table;
   const keyOf = new Map<string, string>();
   for (const c of spec.columns) {
@@ -84,9 +84,9 @@ export function parseImportCsv(kind: ImportKind, text: string): ParsedImport {
     } else seen.add(k);
     keys.push(k);
   }
-  if (seen.size === 0) return { ok: false, error: "認識できる列がありません。テンプレートのヘッダ行を使ってください" };
-  if (body.length === 0) return { ok: false, error: "データ行がありません" };
-  if (body.length > MAX_IMPORT_ROWS) return { ok: false, error: `行数が上限（${MAX_IMPORT_ROWS}行）を超えています（${body.length}行）。分割してください` };
+  if (seen.size === 0) return { ok: false, error: "読み取れる列がありません。テンプレートのヘッダー行をご利用ください" };
+  if (body.length === 0) return { ok: false, error: "データの行がありません" };
+  if (body.length > MAX_IMPORT_ROWS) return { ok: false, error: `行数が上限の${MAX_IMPORT_ROWS}行を超えています（${body.length}行）。ファイルを分割してください` };
   const rows = body.map((cells, i) => {
     const raw: Record<string, string> = {};
     keys.forEach((k, j) => { if (k) raw[k] = cells[j] ?? ""; });

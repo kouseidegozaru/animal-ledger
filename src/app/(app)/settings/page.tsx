@@ -27,14 +27,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   }
   return (
     <>
-      <PageHeader title="事業所設定" desc="第一種動物取扱業の登録情報です。台帳・定期報告・立入出力に使われます。" />
+      <PageHeader title="事業所設定" desc="第一種動物取扱業の登録情報です。台帳や定期報告、立入検査用の出力に使われます。" />
       {!business && <div className="notice warn">はじめに事業所情報を登録してください。登録すると各台帳が使えるようになります。</div>}
       {sp.saved && <div className="notice ok">保存しました。</div>}
       {sp.saved && <TrackOnMount track={{ name: "business_setup", params: { is_new: sp.new === "1" } }} stripParams={["saved", "new"]} />}
       {sp.invited && <div className="notice ok">招待を作成しました。下の招待リンクを相手に送ってください。</div>}
       {sp.revoked && <div className="notice ok">招待を取り消しました。</div>}
       {sp.removed && <div className="notice ok">メンバーを削除しました。</div>}
-      {business && !canEdit && <div className="notice warn">あなたはスタッフ権限のため、事業所設定は閲覧のみです（変更は責任者が行います）。</div>}
+      {business && !canEdit && <div className="notice warn">あなたはスタッフのため、事業所設定は閲覧のみです（変更できるのは責任者だけです）。</div>}
       {sp.error && <div className="notice danger">{sp.error}</div>}
       <form action={saveBusiness} className="card stack">
         <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0, display: "contents" }}>
@@ -71,7 +71,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {business && isOwner && (
         <section className="card stack" aria-labelledby="members-h">
           <h2 id="members-h">メンバー</h2>
-          <p className="muted">責任者（owner）: 全操作＋設定・定期報告の提出済み化・メンバー管理。スタッフ（staff）: 台帳の閲覧・作成・編集、立入出力、監査ログ閲覧。</p>
+          <p className="muted">責任者（owner）はすべての操作ができます（事業所設定、定期報告を「提出済み」にする操作、メンバー管理を含みます）。スタッフ（staff）は、台帳の閲覧・作成・編集、立入検査用の出力、監査ログの閲覧ができます。</p>
           <div className="table-wrap">
             <table>
               <thead><tr><th>メンバー</th><th>権限</th><th></th></tr></thead>
@@ -132,7 +132,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               </table>
             </div>
           )}
-          <p className="muted">招待リンクは招待したメールアドレスでログインした本人のみ使えます（7日間有効）。メールは自動送信されないため、リンクを直接お送りください。</p>
+          <p className="muted">招待リンクを使えるのは、招待したメールアドレスでログインした本人だけです（7日間有効）。招待メールは自動では送られないので、リンクを直接お送りください。</p>
         </section>
       )}
     </>

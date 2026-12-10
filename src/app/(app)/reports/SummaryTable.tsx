@@ -29,7 +29,7 @@ export default function SummaryTable({ summary }: { summary: ReportSummary }) {
         </tbody>
       </table>
       <p className="muted">
-        新規所有数＝譲受の確定記録の頭数、販売等数＝販売・貸出しの確定記録の頭数（いずれも個体単位）。{f.deathNote}。<br />
+        新規所有数は譲受の確定記録の頭数、販売等数は販売・貸出しの確定記録の頭数です（どちらも個体単位で数えます）。{f.deathNote}。<br />
         {f.approximationNote}。
       </p>
     </div>

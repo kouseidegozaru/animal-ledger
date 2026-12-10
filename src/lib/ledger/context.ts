@@ -62,6 +62,6 @@ export async function requireLedger(): Promise<LedgerContext> {
 /** owner（責任者）必須。staff は指定のパスへ戻す（サーバ側の権限チェック） */
 export async function requireOwner(action: Action, backTo: string): Promise<LedgerContext> {
   const ctx = await requireLedger();
-  if (!can(ctx.role, action)) redirect(`${backTo}${backTo.includes("?") ? "&" : "?"}error=${encodeURIComponent("この操作は責任者（owner）のみ可能です")}`);
+  if (!can(ctx.role, action)) redirect(`${backTo}${backTo.includes("?") ? "&" : "?"}error=${encodeURIComponent("この操作は責任者（owner）だけが行えます")}`);
   return ctx;
 }

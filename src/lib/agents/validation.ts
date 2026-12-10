@@ -49,18 +49,18 @@ function finish(issues: Issue[], retainUntil: string | null): ValidationResult {
 }
 
 function unparsedIssues(unparsed: string[]): Issue[] {
-  return unparsed.map((f) => err(f, `${FIELD_LABEL[f] ?? f}の形式を解釈できませんでした`));
+  return unparsed.map((f) => err(f, `${FIELD_LABEL[f] ?? f}の入力形式を読み取れませんでした`));
 }
 
 function notFuture(issues: Issue[], field: string, value: string | null, today: string) {
-  if (value && value > today) issues.push(err(field, `${FIELD_LABEL[field] ?? field}が未来の日付です`));
+  if (value && value > today) issues.push(err(field, `${FIELD_LABEL[field] ?? field}に未来の日付が入力されています`));
 }
 
 function retention(date: string | null, today: string, issues: Issue[], field: string): string | null {
   if (!date) return null;
   const until = addYears(date, RETENTION_YEARS);
   if (until < today) {
-    issues.push(warn(field, `この日付は保存年限（${RETENTION_YEARS}年）を過ぎています。記録内容を確認してください`));
+    issues.push(warn(field, `この日付は保存年限（${RETENTION_YEARS}年）を過ぎています。記録の内容をご確認ください`));
   }
   return until;
 }
@@ -69,7 +69,7 @@ export function validateBusiness(draft: Draft<BusinessData>): ValidationResult {
   const d = draft.data;
   const issues = unparsedIssues(draft.unparsed);
   if (!d.name) issues.push(err("name", "事業所名は必須です"));
-  if (d.business_types.length === 0) issues.push(warn("business_types", "業種が未選択です"));
+  if (d.business_types.length === 0) issues.push(warn("business_types", "業種が選択されていません"));
   return finish(issues, null);
 }
 
@@ -81,7 +81,7 @@ export function validateAnimal(draft: Draft<AnimalData>, today: string): Validat
   notFuture(issues, "birth_date", d.birth_date, today);
   notFuture(issues, "acquired_on", d.acquired_on, today);
   if (d.microchip_no && !/^\d{15}$/.test(d.microchip_no)) {
-    issues.push(warn("microchip_no", "マイクロチップ番号は15桁の数字が一般的です。入力を確認してください"));
+    issues.push(warn("microchip_no", "マイクロチップ番号は通常15桁の数字です。入力内容をご確認ください"));
   }
   return finish(issues, null);
 }
@@ -91,10 +91,10 @@ export function validateCareRecord(draft: Draft<CareRecordData>, today: string):
   const issues = unparsedIssues(draft.unparsed);
   if (!d.record_date) issues.push(err("record_date", "日付は必須です"));
   if (!d.record_type) issues.push(err("record_type", "種別は必須です"));
-  if (!d.counterparty_name) issues.push(err("counterparty_name", "相手方（飼い主・購入者等）の氏名は必須です"));
+  if (!d.counterparty_name) issues.push(err("counterparty_name", "相手方（飼い主・購入者など）の氏名を入力してください"));
   if (!d.animal_id && !d.animal_name) issues.push(err("animal_name", "個体を選択するか、預かり動物名を入力してください"));
   if (!d.animal_id && d.animal_name && !d.animal_species) {
-    issues.push(err("animal_species", "個体台帳にない動物は種の入力が必要です（定期報告の集計に使います）"));
+    issues.push(err("animal_species", "個体台帳に登録のない動物は、種の入力が必要です（定期報告の集計に使います）"));
   }
   notFuture(issues, "record_date", d.record_date, today);
   return finish(issues, retention(d.record_date, today, issues, "record_date"));
@@ -106,9 +106,9 @@ export function validateDailyLog(draft: Draft<DailyLogData>, today: string): Val
   if (!d.log_date) issues.push(err("log_date", "日付は必須です"));
   if (!d.performed_by) issues.push(err("performed_by", "実施者は必須です"));
   notFuture(issues, "log_date", d.log_date, today);
-  if (!d.cleaned) issues.push(warn("cleaned", "清掃が未実施として記録されます"));
-  if (!d.disinfected) issues.push(warn("disinfected", "消毒が未実施として記録されます"));
-  if (!d.patrolled) issues.push(warn("patrolled", "巡回確認（1日1回以上）が未実施として記録されます"));
+  if (!d.cleaned) issues.push(warn("cleaned", "清掃は「未実施」として記録されます"));
+  if (!d.disinfected) issues.push(warn("disinfected", "消毒は「未実施」として記録されます"));
+  if (!d.patrolled) issues.push(warn("patrolled", "巡回確認（1日1回以上）は「未実施」として記録されます"));
   return finish(issues, retention(d.log_date, today, issues, "log_date"));
 }
 
@@ -116,12 +116,12 @@ export function validateBreeding(draft: Draft<BreedingData>, today: string): Val
   const d = draft.data;
   const issues = unparsedIssues(draft.unparsed);
   if (!d.mother_id) issues.push(err("mother_id", "母個体は必須です"));
-  if (!d.mating_date && !d.birth_date) issues.push(err("mating_date", "交配日または出産日のどちらかは必須です"));
+  if (!d.mating_date && !d.birth_date) issues.push(err("mating_date", "交配日と出産日のどちらかを入力してください"));
   if (d.mating_date && d.birth_date && d.birth_date < d.mating_date) {
     issues.push(err("birth_date", "出産日が交配日より前になっています"));
   }
-  if (d.birth_date && d.litter_size === null) issues.push(err("litter_size", "出産日を入力する場合は出産頭数も必須です"));
-  if (!d.birth_date && d.litter_size !== null) issues.push(err("litter_size", "出産頭数は出産日とセットで入力してください"));
+  if (d.birth_date && d.litter_size === null) issues.push(err("litter_size", "出産日を入力した場合は、出産頭数も入力してください"));
+  if (!d.birth_date && d.litter_size !== null) issues.push(err("litter_size", "出産頭数を入力する場合は、出産日も入力してください"));
   notFuture(issues, "mating_date", d.mating_date, today);
   notFuture(issues, "birth_date", d.birth_date, today);
   return finish(issues, retention(d.birth_date ?? d.mating_date, today, issues, "mating_date"));

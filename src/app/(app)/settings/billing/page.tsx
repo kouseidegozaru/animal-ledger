@@ -23,20 +23,20 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   if (access.reason === "subscription") {
     label = sub?.status === "trialing" ? "トライアル中" : "契約中";
     detail = sub?.status === "trialing"
-      ? `トライアルは ${day(sub.trial_end)} まで。以降は自動で課金が始まります（${PRICE_LABEL}）。`
+      ? `トライアルは ${day(sub.trial_end)} までです。その後は自動で課金が始まります（${PRICE_LABEL}）。`
       : `次回の更新日: ${day(sub?.current_period_end ?? null)}。解約しても、次の課金日の前日まではご利用いただけます。`;
   } else if (access.reason === "initial_free") {
     label = `無料期間中（残り${access.freeDaysLeft}日）`;
-    detail = "この間はカード未登録でもすべての機能をご利用いただけます。無料期間が終わるまで課金されません。";
+    detail = "この期間は、カードを登録しなくてもすべての機能をご利用いただけます。無料期間が終わるまで課金されません。";
   } else {
     label = "閲覧のみ";
-    detail = "無料期間が終了しました。プランを開始すると再び記録できます（閲覧・CSV出力・印刷は引き続き可能です）。";
+    detail = "無料期間が終了しました。プランを開始すると、また記録できるようになります（閲覧・CSV出力・印刷は引き続きできます）。";
   }
 
   return (
     <>
       <PageHeader title="料金・お支払い" desc={`${PRICE_LABEL}。登録日から30日間は無料です。`} />
-      {sp.checkout === "success" && <div className="notice ok">お手続きありがとうございます。反映まで数十秒かかることがあります。表示が変わらない場合は再読み込みしてください。</div>}
+      {sp.checkout === "success" && <div className="notice ok">お手続きありがとうございます。反映までに数十秒かかることがあります。表示が変わらないときは、ページを再読み込みしてください。</div>}
       {sp.error && <div className="notice danger">{sp.error}</div>}
       <div className={`card ${access.level === "readonly" ? "warn" : "ok"}`}>
         <h2>現在の状態</h2>
@@ -45,13 +45,13 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       </div>
       <div className="card stack">
         {!configured ? (
-          <p>現在準備中です。</p>
+          <p>ただいま準備中です。</p>
         ) : !isOwner ? (
-          <p className="muted">プランの開始・変更・解約は責任者（owner）のみ可能です。</p>
+          <p className="muted">プランの開始・変更・解約ができるのは、責任者（owner）だけです。</p>
         ) : active ? (
           <form action={openPortal}>
             <button className="btn" type="submit">お支払い方法の変更・解約（Stripeのページへ）</button>
-            <p className="muted">解約はいつでも可能です。解約後も次の課金日の前日までご利用いただけます。</p>
+            <p className="muted">解約はいつでもできます。解約後も次の課金日の前日までご利用いただけます。</p>
           </form>
         ) : sub?.stripe_customer_id ? (
           <>
@@ -67,7 +67,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             <button className="btn" type="submit">プランを開始する</button>
             <p className="muted">
               {access.freeDaysLeft > 0
-                ? "初回の無料期間中は、カードを登録しなくても全機能をご利用いただけます。今プランを開始しても、初回のお支払いは無料期間の終了日（登録日から30日後）で、それまでは課金されません。"
+                ? "初回の無料期間中は、カードを登録しなくても全機能をご利用いただけます。今プランを開始しても、初回のお支払いは無料期間の終了日（登録日から30日後）です。それまでは課金されません。"
                 : "プランを開始すると、その日から月額980円（税込）の課金が始まります（1か月ごとの自動更新）。"}
             </p>
           </form>

@@ -15,14 +15,14 @@ export default async function DailyLogsPage({ searchParams }: { searchParams: Pr
   const logs = (data ?? []) as DailyLogRow[];
   return (
     <>
-      <PageHeader title="日次記録" desc="清掃・消毒・巡回確認を記録します。5年保存。" />
+      <PageHeader title="日次記録" desc="清掃・消毒・巡回確認の記録です（5年保存）。" />
       <SavedNotice saved={saved} error={error} />
-      <div className="notice no-print">記録台帳の清掃は<strong>1日1回以上</strong>が基準です（巡回確認も1日1回以上）。最終確認は自治体・環境省の最新案内で行ってください。</div>
+      <div className="notice no-print">清掃と巡回確認は、どちらも<strong>1日1回以上</strong>が基準です。最新の内容は自治体・環境省の案内でご確認ください。</div>
       <TrackedForm action={saveDailyLog} className="card stack" track={{ name: "record_created", params: { record_type: "daily_log" } }}>
         <Field label="日付" name="log_date" required><input id="log_date" name="log_date" type="date" defaultValue={todayJst()} /></Field>
         <Field label="実施者" name="performed_by" required><input id="performed_by" name="performed_by" type="text" /></Field>
         <div className="field wide">
-          <span className="lbl">実施した項目（実施したものだけチェック）</span>
+          <span className="lbl">実施した項目（当てはまるものにチェック）</span>
           <div className="checks">
             <label><input type="checkbox" name="cleaned" /> 清掃</label>
             <label><input type="checkbox" name="disinfected" /> 消毒</label>
