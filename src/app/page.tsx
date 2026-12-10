@@ -153,7 +153,7 @@ export default async function LandingPage() {
         </section>
 
         <section className="lp-operator">
-          <p className="muted">運営: {OPERATOR.name} ／ お問い合わせ: {OPERATOR.email}</p>
+          <p className="muted">運営: {OPERATOR.name} ／ お問い合わせ: {OPERATOR.email} ／ <Link href="/help">ヘルプ</Link></p>
         </section>
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />

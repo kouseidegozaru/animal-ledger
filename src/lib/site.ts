@@ -30,6 +30,7 @@ export type LegalSlug = (typeof LEGAL_DOCS)[number]["slug"];
 export const PUBLIC_PAGES = [
   { path: "/", title: "どうぶつ台帳 トップ" },
   { path: "/signup", title: "新規登録（30日間無料）" },
+  { path: "/help", title: "ヘルプ（使い方・よくある質問）" },
   { path: "/login", title: "ログイン" },
   { path: "/legal/terms", title: "利用規約" },
   { path: "/legal/privacy", title: "プライバシーポリシー" },

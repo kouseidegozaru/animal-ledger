@@ -16,6 +16,7 @@ const NAV = [
   ["/inspection", "立入出力"],
   ["/import", "CSV取込"],
   ["/audit", "監査ログ"],
+  ["/help", "ヘルプ"],
   ["/settings", "事業所設定"],
   ["/settings/billing", "料金・お支払い"],
 ] as const;
