@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/ledger/context";
 import { getStripe, stripeEnv } from "@/lib/billing/stripe";
-import { shouldGrantCheckoutTrial, INITIAL_FREE_DAYS } from "@/lib/billing/access";
+import { checkoutTrialDays } from "@/lib/billing/access";
 
 const BACK = "/settings/billing";
 const fail = (msg: string): never => redirect(`${BACK}?error=${encodeURIComponent(msg)}`);
@@ -24,7 +24,7 @@ export async function startCheckout() {
   if (subscription?.status === "active" || subscription?.status === "trialing") return fail("すでにプランが有効です");
 
   const base = await origin();
-  const trial = shouldGrantCheckoutTrial(business.created_at, new Date());
+  const trialDays = checkoutTrialDays(business.created_at, new Date());
   let url: string | null = null;
   try {
     const session = await stripe.checkout.sessions.create({
@@ -36,8 +36,8 @@ export async function startCheckout() {
       metadata: { business_id: business.id },
       subscription_data: {
         metadata: { business_id: business.id },
-        // 事業所作成から30日を過ぎている場合のみトライアルを付ける（二重の無料期間を防ぐ）
-        ...(trial ? { trial_period_days: INITIAL_FREE_DAYS } : {}),
+        // 無料期間中は残り日数をトライアルにして、初回課金が無料期間の終了日に来るようにする
+        ...(trialDays > 0 ? { trial_period_days: trialDays } : {}),
       },
       ...(subscription?.stripe_customer_id
         ? { customer: subscription.stripe_customer_id }

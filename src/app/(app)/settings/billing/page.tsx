@@ -67,8 +67,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             <button className="btn" type="submit">プランを開始する</button>
             <p className="muted">
               {access.freeDaysLeft > 0
-                ? "初回の無料期間中は、カードを登録しなくても全機能をご利用いただけます。プランを開始すると、その時点から月額980円（税込）の課金が始まります。"
-                : "お支払い登録から30日間は無料で、その後 月額980円（税込）が課金されます。"}
+                ? "初回の無料期間中は、カードを登録しなくても全機能をご利用いただけます。今プランを開始しても、初回のお支払いは無料期間の終了日（登録日から30日後）で、それまでは課金されません。"
+                : "プランを開始すると、その日から月額980円（税込）の課金が始まります（1か月ごとの自動更新）。"}
             </p>
           </form>
         )}

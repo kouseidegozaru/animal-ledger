@@ -46,9 +46,14 @@ export function accessLevel(args: {
   return { level: "readonly", reason: "expired", freeDaysLeft: 0 };
 }
 
-/** Checkout にトライアルを付けてよいか: 事業所作成から30日を過ぎている場合のみ（二重の無料期間を防ぐ） */
-export function shouldGrantCheckoutTrial(businessCreatedAt: string | Date, now: Date): boolean {
-  return !inInitialFree(businessCreatedAt, now);
+/**
+ * Checkout に付けるトライアル日数。
+ * - 初回無料期間中: 残り日数（無料期間の終了日に初回課金が来るようにする。「登録日から30日間は無料」の約束どおり、期間中にカードを登録しても即時課金しない）。
+ * - 無料期間の終了後: 0（登録した日に初回課金。特商法表記の支払時期と一致）。
+ */
+export function checkoutTrialDays(businessCreatedAt: string | Date, now: Date): number {
+  if (!inInitialFree(businessCreatedAt, now)) return 0;
+  return Math.max(1, Math.ceil((freeEnd(businessCreatedAt) - now.getTime()) / DAY_MS));
 }
 
 export const READONLY_MESSAGE =
