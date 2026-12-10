@@ -5,7 +5,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./lib/supabase/env";
 
 // 未ログインでも見られるパス。"/" は完全一致のみ（前方一致にすると全ページが公開になる）
-const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/legal", "/invite", "/help", "/llms.txt", "/sitemap.xml", "/robots.txt", "/opengraph-image"];
+// "/api/webhooks" は外部サービスからの署名付きコールバック（Stripe Webhook）用。認証は各ハンドラの署名検証で行う
+const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/legal", "/invite", "/help", "/llms.txt", "/sitemap.xml", "/robots.txt", "/opengraph-image", "/api/webhooks"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
