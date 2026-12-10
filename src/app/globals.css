@@ -101,4 +101,4 @@ tr.is-draft td { background: #fffaf0; }
 .lp-compare thead th:last-child, .lp-compare td:last-child { background: var(--brand-soft); }
 .lp-final { text-align: center; background: var(--brand-soft); border-radius: var(--radius); padding: 2rem 1rem; }
 .lp-final p { max-width: 560px; margin: 0 auto 1rem; }
-@media (max-width: 640px) { .lp-hero h1 { font-size: 1.5rem; } .lp-shot-body { padding: .6rem; } .lp-shot th, .lp-shot td { padding: .4rem .35rem; font-size: .8rem; } }
+@media (max-width: 640px) { .lp-hero h1 { font-size: 1.5rem; } .lp-shot-body { padding: .6rem; } .lp-shot th, .lp-shot td { padding: .4rem .35rem; font-size: .8rem; } .lp-compare { min-width: 0; table-layout: fixed; font-size: .8rem; } .lp-compare th, .lp-compare td { padding: .45rem .4rem; white-space: normal; overflow-wrap: break-word; } .lp-compare thead th:nth-child(1) { width: 25%; } .lp-compare thead th:nth-child(2) { width: 33%; } .lp-compare thead th:nth-child(3) { width: 42%; } }
