@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requireLedger } from "@/lib/ledger/context";
 import { intakeAnimal } from "@/lib/agents/intake";
 import { validateAnimal } from "@/lib/agents/validation";
-import { saveLedgerRecord, savedQuery } from "@/lib/ledger/write";
+import { saveOrRedirect, savedQuery } from "@/lib/ledger/write";
 import { todayJst } from "@/lib/dates";
 
 export async function saveAnimal(fd: FormData) {
@@ -12,6 +12,6 @@ export async function saveAnimal(fd: FormData) {
   const id = typeof fd.get("id") === "string" && fd.get("id") ? (fd.get("id") as string) : null;
   const draft = intakeAnimal(Object.fromEntries(fd));
   const result = validateAnimal(draft, todayJst());
-  const out = await saveLedgerRecord(ctx, { table: "animals", entityType: "animal", id, draft, result });
+  const out = await saveOrRedirect(ctx, "/animals", { table: "animals", entityType: "animal", id, draft, result });
   redirect(`/animals${savedQuery(out)}`);
 }

@@ -2,7 +2,9 @@
 import type { Draft } from "../agents/intake";
 import type { ValidationResult } from "../agents/validation";
 import type { Issue } from "../types";
+import { redirect } from "next/navigation";
 import type { LedgerContext } from "./context";
+import { ReadOnlyError } from "../billing/access";
 
 export type LedgerTable = "animals" | "care_records" | "daily_logs" | "breeding_records";
 
@@ -25,6 +27,8 @@ export async function saveLedgerRecord<T extends object>(
     withRetention?: boolean;
   },
 ): Promise<SaveOutcome> {
+  // 課金ゲート: 無料期間が終了し有効なサブスクが無い事業所は書き込み不可（閲覧・出力は可）
+  if (ctx.access.level === "readonly") throw new ReadOnlyError();
   const { supabase, user, business, audit } = ctx;
   const { table, draft, result } = args;
   const issues = [...result.issues, ...(args.extraIssues ?? [])];
@@ -61,4 +65,18 @@ export async function saveLedgerRecord<T extends object>(
 
 export function savedQuery(o: SaveOutcome): string {
   return `?saved=${o.status}${o.issues.some((i) => i.severity === "error") ? "&errors=1" : ""}`;
+}
+
+/** Server Action 用: 閲覧のみの事業所なら、一覧画面へエラー付きで戻す（それ以外の例外はそのまま投げる） */
+export async function saveOrRedirect<T extends object>(
+  ctx: LedgerContext,
+  backPath: string,
+  args: Parameters<typeof saveLedgerRecord<T>>[1],
+): Promise<SaveOutcome> {
+  try {
+    return await saveLedgerRecord(ctx, args);
+  } catch (e) {
+    if (e instanceof ReadOnlyError) redirect(`${backPath}?error=${encodeURIComponent(e.message)}`);
+    throw e;
+  }
 }

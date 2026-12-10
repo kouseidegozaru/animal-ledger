@@ -88,6 +88,7 @@ export interface BusinessRow {
   prefecture: string | null;
   business_types: BusinessType[];
   handler_name: string | null;
+  created_at: string;
 }
 
 export interface AnimalRow extends RowBase {

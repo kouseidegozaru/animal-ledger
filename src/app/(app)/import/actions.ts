@@ -3,6 +3,7 @@
 import { requireLedger } from "@/lib/ledger/context";
 import { saveLedgerRecord } from "@/lib/ledger/write";
 import { todayJst } from "@/lib/dates";
+import { READONLY_MESSAGE } from "@/lib/billing/access";
 import {
   IMPORT_SPECS, MAX_IMPORT_BYTES, isBlankRow, isImportKind, parseImportCsv, prepareImportRow,
 } from "@/lib/import";
@@ -35,6 +36,7 @@ export async function importAction(_prev: ImportState, fd: FormData): Promise<Im
   const kind = fd.get("kind");
   if (!isImportKind(kind)) return { stage: "error", message: "取り込む台帳を選んでください" };
   const mode = fd.get("mode") === "import" ? "import" : "preview";
+  if (mode === "import" && ctx.access.level === "readonly") return { stage: "error", kind, message: READONLY_MESSAGE };
 
   let csv = typeof fd.get("csv") === "string" ? (fd.get("csv") as string) : "";
   const file = fd.get("file");

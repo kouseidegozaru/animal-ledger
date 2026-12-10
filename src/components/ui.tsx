@@ -48,7 +48,8 @@ export function WarningList({ warnings }: { warnings: BreedingWarning[] }) {
 }
 
 /** 保存結果のお知らせ（?saved=draft|confirmed） */
-export function SavedNotice({ saved }: { saved?: string }) {
+export function SavedNotice({ saved, error }: { saved?: string; error?: string }) {
+  if (error) return <div className="notice danger">{error}</div>;
   if (saved === "confirmed") return <div className="notice ok">保存しました（確定）。</div>;
   if (saved === "draft") {
     return (

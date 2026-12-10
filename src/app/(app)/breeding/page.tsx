@@ -5,9 +5,9 @@ import { evaluateBreeding, summarizeMother, DOG_LIFETIME_BIRTH_LIMIT } from "@/l
 import { Field, IssueList, PageHeader, SavedNotice, Select, StatusBadge, WarningList, fmt } from "@/components/ui";
 import { saveBreeding } from "./actions";
 
-export default async function BreedingPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function BreedingPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { supabase, business } = await requireLedger();
-  const { saved } = await searchParams;
+  const { saved, error } = await searchParams;
   const [{ data: rec }, { data: ani }] = await Promise.all([
     supabase.from("breeding_records").select("*").eq("business_id", business.id).order("mating_date", { ascending: false, nullsFirst: true }),
     supabase.from("animals").select("*").eq("business_id", business.id).eq("status", "confirmed"),
@@ -22,7 +22,7 @@ export default async function BreedingPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="繁殖台帳" desc="交配・出産の記録（5年保存）。犬は生涯出産回数の上限6回、犬・猫は交配時の雌の年齢（満6歳以下が基準）を超えないよう警告します。猫に生涯出産回数の上限規定はありません。" />
-      <SavedNotice saved={saved} />
+      <SavedNotice saved={saved} error={error} />
       <div className="notice warn no-print">警告の基準値は法令・基準の最終確認が必要です。最終確認は自治体・環境省の最新案内で行ってください（出典: <a href="https://www.env.go.jp/nature/dobutsu/aigo/1_law/trader.html" target="_blank" rel="noreferrer">環境省「第一種動物取扱業者の規制」</a>）。</div>
 
       <form action={saveBreeding} className="card stack">

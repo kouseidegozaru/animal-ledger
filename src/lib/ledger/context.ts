@@ -6,6 +6,8 @@ import { AuditAgent } from "../agents/audit";
 import { supabaseAuditStore } from "./stores";
 import type { BusinessRow } from "../types";
 import { can, resolveRole, type Action, type Role } from "../permissions";
+import { accessLevel, type AccessResult } from "../billing/access";
+import { loadSubscription, type SubscriptionRow } from "../billing/queries";
 
 export interface LedgerContext {
   supabase: SupabaseClient;
@@ -13,6 +15,9 @@ export interface LedgerContext {
   business: BusinessRow;
   role: Role;
   audit: AuditAgent;
+  /** 課金状態による利用可否（readonly なら台帳への書き込み不可） */
+  access: AccessResult;
+  subscription: SubscriptionRow | null;
 }
 
 const getBase = cache(async () => {
@@ -45,7 +50,13 @@ export async function requireUser() {
 export async function requireLedger(): Promise<LedgerContext> {
   const { supabase, user, business, role } = await getBase();
   if (!business || !role) redirect("/settings?setup=1");
-  return { supabase, user, business, role, audit: new AuditAgent(supabaseAuditStore(supabase)) };
+  const subscription = await loadSubscription(supabase, business.id);
+  const access = accessLevel({
+    businessCreatedAt: business.created_at,
+    subscription: subscription ? { status: subscription.status, currentPeriodEnd: subscription.current_period_end } : null,
+    now: new Date(),
+  });
+  return { supabase, user, business, role, audit: new AuditAgent(supabaseAuditStore(supabase)), access, subscription };
 }
 
 /** owner（責任者）必須。staff は指定のパスへ戻す（サーバ側の権限チェック） */

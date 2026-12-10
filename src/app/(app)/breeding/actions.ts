@@ -5,7 +5,7 @@ import { requireLedger } from "@/lib/ledger/context";
 import { intakeBreeding } from "@/lib/agents/intake";
 import { validateBreeding } from "@/lib/agents/validation";
 import { evaluateBreeding } from "@/lib/agents/breeding-guard";
-import { saveLedgerRecord, savedQuery } from "@/lib/ledger/write";
+import { saveOrRedirect, savedQuery } from "@/lib/ledger/write";
 import { todayJst } from "@/lib/dates";
 import type { AnimalRow, BreedingRow, Issue } from "@/lib/types";
 
@@ -30,6 +30,6 @@ export async function saveBreeding(fd: FormData) {
         .map((w) => ({ field: "mother_id", message: w.message, severity: w.level === "error" ? "error" : "warning" }));
     }
   }
-  const out = await saveLedgerRecord(ctx, { table: "breeding_records", entityType: "breeding_record", draft, result, extraIssues, withRetention: true });
+  const out = await saveOrRedirect(ctx, "/breeding", { table: "breeding_records", entityType: "breeding_record", draft, result, extraIssues, withRetention: true });
   redirect(`/breeding${savedQuery(out)}`);
 }

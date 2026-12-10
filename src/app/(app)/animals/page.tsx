@@ -4,9 +4,9 @@ import { SEX_LABEL, SPECIES_LABEL } from "@/lib/types";
 import type { AnimalRow } from "@/lib/types";
 import { IssueList, LinkButton, PageHeader, SavedNotice, StatusBadge, fmt } from "@/components/ui";
 
-export default async function AnimalsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function AnimalsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { supabase, business } = await requireLedger();
-  const { saved } = await searchParams;
+  const { saved, error } = await searchParams;
   const { data } = await supabase.from("animals").select("*").eq("business_id", business.id).order("created_at", { ascending: false });
   const animals = (data ?? []) as AnimalRow[];
   return (
@@ -14,7 +14,7 @@ export default async function AnimalsPage({ searchParams }: { searchParams: Prom
       <PageHeader title="個体台帳" desc={`${animals.length}件`}>
         <LinkButton href="/animals/new">＋ 個体を登録</LinkButton>
       </PageHeader>
-      <SavedNotice saved={saved} />
+      <SavedNotice saved={saved} error={error} />
       <div className="card table-wrap">
         <table>
           <thead>

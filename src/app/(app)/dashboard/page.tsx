@@ -46,6 +46,12 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader title="ダッシュボード" desc={`${business.name}　${today}`} />
+      {ctx.access.level === "readonly" && (
+        <div className="notice warn">
+          無料期間が終了しているため、現在は<strong>閲覧のみ</strong>です（記録の追加・編集はできません。閲覧・CSV出力・印刷は引き続き可能です）。
+          <Link href="/settings/billing"> 料金・お支払い → </Link>
+        </div>
+      )}
       <div className="grid">
         <div className={`card ${confirmedToday.length === 0 ? "danger" : fullyDone ? "ok" : "warn"}`}>
           <h2>今日の日次記録</h2>

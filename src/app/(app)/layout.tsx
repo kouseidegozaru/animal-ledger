@@ -17,6 +17,7 @@ const NAV = [
   ["/import", "CSV取込"],
   ["/audit", "監査ログ"],
   ["/settings", "事業所設定"],
+  ["/settings/billing", "料金・お支払い"],
 ] as const;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {

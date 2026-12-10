@@ -4,9 +4,9 @@ import { CARE_TYPE_LABEL, SPECIES_LABEL } from "@/lib/types";
 import type { AnimalRow, CareRecordRow } from "@/lib/types";
 import { IssueList, LinkButton, PageHeader, SavedNotice, StatusBadge, fmt } from "@/components/ui";
 
-export default async function CareRecordsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function CareRecordsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { supabase, business } = await requireLedger();
-  const { saved } = await searchParams;
+  const { saved, error } = await searchParams;
   const [{ data }, { data: animalData }] = await Promise.all([
     supabase.from("care_records").select("*").eq("business_id", business.id).order("record_date", { ascending: false, nullsFirst: true }).order("created_at", { ascending: false }),
     supabase.from("animals").select("id,name,species").eq("business_id", business.id),
@@ -18,7 +18,7 @@ export default async function CareRecordsPage({ searchParams }: { searchParams: 
       <PageHeader title="取引・保管記録" desc="取引状況・預かりの記録（5年保存）。">
         <LinkButton href="/care-records/new">＋ 記録を登録</LinkButton>
       </PageHeader>
-      <SavedNotice saved={saved} />
+      <SavedNotice saved={saved} error={error} />
       <div className="card table-wrap">
         <table>
           <thead><tr><th>日付</th><th>種別</th><th>動物</th><th>相手方</th><th>内容</th><th>保存期限</th><th>状態</th><th /></tr></thead>

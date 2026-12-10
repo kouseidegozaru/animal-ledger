@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requireLedger } from "@/lib/ledger/context";
 import { intakeCareRecord } from "@/lib/agents/intake";
 import { validateCareRecord } from "@/lib/agents/validation";
-import { saveLedgerRecord, savedQuery } from "@/lib/ledger/write";
+import { saveOrRedirect, savedQuery } from "@/lib/ledger/write";
 import { todayJst } from "@/lib/dates";
 
 export async function saveCareRecord(fd: FormData) {
@@ -22,6 +22,6 @@ export async function saveCareRecord(fd: FormData) {
     }
   }
   const result = validateCareRecord(draft, todayJst());
-  const out = await saveLedgerRecord(ctx, { table: "care_records", entityType: "care_record", id, draft, result, withRetention: true });
+  const out = await saveOrRedirect(ctx, "/care-records", { table: "care_records", entityType: "care_record", id, draft, result, withRetention: true });
   redirect(`/care-records${savedQuery(out)}`);
 }
