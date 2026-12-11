@@ -34,3 +34,8 @@ next-env.d.ts
 .env.*.local
 .env*.local
 npm-debug.log*
+
+# OpenNext / Cloudflare
+.open-next/
+.wrangler/
+.dev.vars*
