@@ -5,11 +5,11 @@ import type { AnimalRow, CareRecordRow } from "@/lib/types";
 import { IssueList, LinkButton, PageHeader, SavedNotice, StatusBadge, fmt } from "@/components/ui";
 
 export default async function CareRecordsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  const { supabase, business } = await requireLedger();
+  const { db } = await requireLedger();
   const { saved, error } = await searchParams;
-  const [{ data }, { data: animalData }] = await Promise.all([
-    supabase.from("care_records").select("*").eq("business_id", business.id).order("record_date", { ascending: false, nullsFirst: true }).order("created_at", { ascending: false }),
-    supabase.from("animals").select("id,name,species").eq("business_id", business.id),
+  const [data, animalData] = await Promise.all([
+    db.list<CareRecordRow>("care_records", { order: [{ col: "record_date", ascending: false, nullsFirst: true }, { col: "created_at", ascending: false }] }),
+    db.list<Pick<AnimalRow, "id" | "name" | "species">>("animals", { columns: ["id", "name", "species"] }),
   ]);
   const records = (data ?? []) as CareRecordRow[];
   const animals = new Map(((animalData ?? []) as Pick<AnimalRow, "id" | "name" | "species">[]).map((a) => [a.id, a]));

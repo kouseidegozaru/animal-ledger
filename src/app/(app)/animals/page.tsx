@@ -5,9 +5,9 @@ import type { AnimalRow } from "@/lib/types";
 import { IssueList, LinkButton, PageHeader, SavedNotice, StatusBadge, fmt } from "@/components/ui";
 
 export default async function AnimalsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  const { supabase, business } = await requireLedger();
+  const { db } = await requireLedger();
   const { saved, error } = await searchParams;
-  const { data } = await supabase.from("animals").select("*").eq("business_id", business.id).order("created_at", { ascending: false });
+  const data = await db.list<AnimalRow>("animals", { order: [{ col: "created_at", ascending: false }] });
   const animals = (data ?? []) as AnimalRow[];
   return (
     <>

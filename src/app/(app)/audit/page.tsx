@@ -10,8 +10,8 @@ const ENTITY: Record<string, string> = {
 const LIMIT = 300;
 
 export default async function AuditPage() {
-  const { supabase, business } = await requireLedger();
-  const { data } = await supabase.from("audit_logs").select("*").eq("business_id", business.id).order("id", { ascending: false }).limit(LIMIT);
+  const { db } = await requireLedger();
+  const data = await db.list<AuditRow>("audit_logs", { order: [{ col: "id", ascending: false }], limit: LIMIT });
   const latestFirst = (data ?? []) as AuditRow[];
   const verification = verifyChain([...latestFirst].reverse(), latestFirst.length < LIMIT);
   return (

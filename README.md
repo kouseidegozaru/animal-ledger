@@ -13,6 +13,9 @@
 
 - **Next.js 16**（App Router + TypeScript、サーバコンポーネント／サーバアクション中心）— Vercel にデプロイする想定
 - **Supabase**（Postgres + Auth（メール）+ RLS）— `@supabase/supabase-js` / `@supabase/ssr`
+- 移行先（インフラ移行 S4、環境変数 `APP_BACKEND=planetscale` で有効。既定は Supabase のまま）: **PlanetScale Postgres**（Hyperdrive 経由、`postgres`）+ **Better Auth**。
+  データアクセスは [`src/lib/db/`](src/lib/db)（`types.ts` の境界に Supabase 実装と Postgres 実装）。Postgres 側は RLS の代わりにアプリ層で事業所スコープと権限を検査する。
+  スキーマは [`db/planetscale/`](db/planetscale)、移行手順・照合は [`scripts/migrate-s4/`](scripts/migrate-s4/README.md)
 - パッケージマネージャ: **pnpm**、テスト: **vitest**
 - 業務ロジックは TypeScript のエージェント層 [`src/lib/agents/`](src/lib/agents)（下記）
 
@@ -47,6 +50,8 @@ pnpm seed
 | `SUPABASE_SERVICE_ROLE_KEY` | **サーバ専用**。シードスクリプトのみで使用（アプリ本体は使わない）。コミット・公開しない |
 | `NEXT_PUBLIC_SITE_URL`（任意） | 確認メールのリンク先。未設定なら request の origin |
 | `SEED_DEMO_EMAIL` / `SEED_DEMO_PASSWORD`（任意） | シードのデモユーザー |
+| `APP_BACKEND`（任意） | `supabase`（既定）/ `planetscale`。DB と認証をまとめて切り替える。実行時に読むので再ビルド不要 |
+| `DATABASE_URL` / `BETTER_AUTH_SECRET` / `BETTER_AUTH_URL` / `RESEND_API_KEY` / `MAIL_FROM` | `APP_BACKEND=planetscale` のときだけ使用（Workers では DB は Hyperdrive バインディング `HYPERDRIVE`）。`.env.example` 参照 |
 
 ビルド時に Supabase へは接続しません。ダミー値（または未設定）でも `pnpm build` と型チェックが通ります。
 `.env.local` 等の実値はコミットしません（`.gitignore` 済み）。

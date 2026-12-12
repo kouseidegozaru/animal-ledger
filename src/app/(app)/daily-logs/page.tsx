@@ -8,11 +8,12 @@ import { saveDailyLog } from "./actions";
 const mark = (b: boolean) => (b ? <span className="badge ok">済</span> : <span className="badge warn">未</span>);
 
 export default async function DailyLogsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  const { supabase, business } = await requireLedger();
+  const { db } = await requireLedger();
   const { saved, error } = await searchParams;
-  const { data } = await supabase.from("daily_logs").select("*").eq("business_id", business.id)
-    .order("log_date", { ascending: false, nullsFirst: true }).order("created_at", { ascending: false }).limit(200);
-  const logs = (data ?? []) as DailyLogRow[];
+  const logs = await db.list<DailyLogRow>("daily_logs", {
+    order: [{ col: "log_date", ascending: false, nullsFirst: true }, { col: "created_at", ascending: false }],
+    limit: 200,
+  });
   return (
     <>
       <PageHeader title="日次記録" desc="清掃・消毒・巡回確認の記録です（5年保存）。" />

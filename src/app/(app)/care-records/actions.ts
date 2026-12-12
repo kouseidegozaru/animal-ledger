@@ -6,6 +6,7 @@ import { intakeCareRecord } from "@/lib/agents/intake";
 import { validateCareRecord } from "@/lib/agents/validation";
 import { saveOrRedirect, savedQuery } from "@/lib/ledger/write";
 import { todayJst } from "@/lib/dates";
+import type { AnimalRow } from "@/lib/types";
 
 export async function saveCareRecord(fd: FormData) {
   const ctx = await requireLedger();
@@ -13,7 +14,7 @@ export async function saveCareRecord(fd: FormData) {
   const draft = intakeCareRecord(Object.fromEntries(fd));
   // 個体台帳から選んだ場合は、その個体を正とする（名前・種は個体から導く）
   if (draft.data.animal_id) {
-    const { data: a } = await ctx.supabase.from("animals").select("name,species").eq("id", draft.data.animal_id).eq("business_id", ctx.business.id).maybeSingle();
+    const a = await ctx.db.get<AnimalRow>("animals", draft.data.animal_id);
     if (!a) {
       draft.data.animal_id = null; // 他事業所・存在しない ID は無視（検証で不備になる）
     } else {

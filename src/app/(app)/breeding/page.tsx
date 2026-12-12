@@ -7,11 +7,11 @@ import { TrackedForm } from "@/components/Tracked";
 import { saveBreeding } from "./actions";
 
 export default async function BreedingPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  const { supabase, business } = await requireLedger();
+  const { db } = await requireLedger();
   const { saved, error } = await searchParams;
-  const [{ data: rec }, { data: ani }] = await Promise.all([
-    supabase.from("breeding_records").select("*").eq("business_id", business.id).order("mating_date", { ascending: false, nullsFirst: true }),
-    supabase.from("animals").select("*").eq("business_id", business.id).eq("status", "confirmed"),
+  const [rec, ani] = await Promise.all([
+    db.list<BreedingRow>("breeding_records", { order: [{ col: "mating_date", ascending: false, nullsFirst: true }] }),
+    db.list<AnimalRow>("animals", { where: [{ col: "status", op: "eq", value: "confirmed" }] }),
   ]);
   const records = (rec ?? []) as BreedingRow[];
   const animals = (ani ?? []) as AnimalRow[];

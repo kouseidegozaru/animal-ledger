@@ -5,9 +5,9 @@ import { PageHeader } from "@/components/ui";
 import AnimalForm from "../AnimalForm";
 
 export default async function EditAnimalPage({ params }: { params: Promise<{ id: string }> }) {
-  const { supabase, business } = await requireLedger();
+  const { db } = await requireLedger();
   const { id } = await params;
-  const { data } = await supabase.from("animals").select("*").eq("id", id).eq("business_id", business.id).maybeSingle();
+  const data = await db.get<AnimalRow>("animals", id);
   if (!data) notFound();
   return (
     <>

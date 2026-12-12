@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/auth/server";
 import { isUuid } from "@/lib/permissions";
 import { acceptInvite } from "./actions";
 
@@ -12,8 +12,7 @@ export default async function InvitePage({
   const { token } = await params;
   const { error } = await searchParams;
   const valid = isUuid(token);
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   const next = encodeURIComponent(`/invite/${token}`);
   return (
     <div className="auth">
@@ -22,7 +21,7 @@ export default async function InvitePage({
         <h1>事業所への招待</h1>
         {!valid ? (
           <div className="notice danger">この招待リンクは正しくありません。リンクをもう一度ご確認ください。</div>
-        ) : !data.user ? (
+        ) : !user ? (
           <>
             <p>招待を受けるには、<strong>招待されたメールアドレス</strong>でログイン（または新規登録）してください。</p>
             <div className="actions">
@@ -33,7 +32,7 @@ export default async function InvitePage({
         ) : (
           <>
             {error && <div className="notice danger">{error}</div>}
-            <p>{data.user.email} でログイン中です。下のボタンから、招待された事業所に参加できます。</p>
+            <p>{user.email} でログイン中です。下のボタンから、招待された事業所に参加できます。</p>
             <form action={acceptInvite}>
               <input type="hidden" name="token" value={token} />
               <button className="btn" type="submit">招待を受けて参加する</button>
