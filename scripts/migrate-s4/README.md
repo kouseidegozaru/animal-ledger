@@ -26,12 +26,14 @@
 
 ## 前提（S4 の前に済ませること）
 
-1. **S0 の読み取り専用モード（`MAINTENANCE_READONLY`）が本番に入っていること。** このリポジトリには未実装（2026-12-12 時点）。
-   無いまま凍結すると、層3（DB 封鎖）だけで書き込みを止めることになり、利用者には保存時のエラー画面が出る。
+1. **S0 の読み取り専用モード（`MAINTENANCE_READONLY`）が本番に入っていること。** 実装済み（`src/lib/maintenance.ts`、2026-12-12）。
+   Worker の vars に `MAINTENANCE_READONLY=1` を足してデプロイするとオン、外してデプロイするとオフ。無いまま凍結すると、層3（DB 封鎖）だけで書き込みを止めることになり、利用者には保存時のエラー画面が出る。
+   凍結中の Stripe Webhook は 503（Stripe が最大3日間再送する）。解除後に届いた分が反映される。
 2. Resend にどうぶつ台帳のドメインを登録（DKIM/SPF/DMARC）し、確認・再設定メールが届くこと（S0）。
 3. 新DB: `00-roles.sql.template` を実行、`al_app` / `al_migrator` のパスワード設定。
 4. Hyperdrive 設定を作成（**キャッシュ無効**、接続ユーザー `al_app`）:
-   `wrangler hyperdrive create animal-ledger-ps --connection-string="postgres://al_app:…@…/animal_ledger" --caching-disabled`
+   `wrangler hyperdrive create animal-ledger-ps --connection-string="postgres://al_app.<branch id>:…@…/animal_ledger" --caching-disabled --origin-connection-limit=5`
+   （PlanetScale のログイン名は `<role>.<branch id>`。クラスタの max_connections は 25 で、2026-12-12 時点で管理系を含め16接続が使用中）
 5. `wrangler.jsonc` に Hyperdrive バインディングを追加し、**`APP_BACKEND` は未設定のまま**デプロイ（挙動は変わらない。単独で戻せる1段階）:
    ```jsonc
    "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<作成した ID>" }]

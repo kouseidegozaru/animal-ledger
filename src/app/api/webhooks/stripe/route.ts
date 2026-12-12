@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getSystemDb } from "@/lib/auth/server";
+import { isMaintenanceReadOnly } from "@/lib/maintenance";
 import { rowFromCheckoutSession, rowFromSubscription, type SubscriptionRowInput } from "@/lib/billing/webhook";
 
 export const runtime = "nodejs";
@@ -35,6 +36,9 @@ export async function POST(req: Request) {
   }
   if (!row) return NextResponse.json({ received: true, ignored: true }); // business_id が無いイベントは対象外（再送不要）
 
+  // メンテナンス（読み取り専用）中は保存せず 503 を返し、Stripe の自動再送（最大3日間）で解除後に受け取る。
+  // 2xx を返すと再送されず取りこぼすため。署名検証は先に行う（無署名・不正署名は従来どおり 400）
+  if (isMaintenanceReadOnly()) return NextResponse.json({ error: "maintenance" }, { status: 503, headers: { "retry-after": "600" } });
   const db = await getSystemDb().catch(() => null);
   if (!db) return NextResponse.json({ error: "service role not configured" }, { status: 503 });
   try {

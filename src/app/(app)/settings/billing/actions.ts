@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { blockWritesInMaintenance } from "@/lib/maintenance";
 import { requireOwner } from "@/lib/ledger/context";
 import { getStripe, stripeEnv } from "@/lib/billing/stripe";
 import { checkoutTrialDays } from "@/lib/billing/access";
@@ -16,6 +17,7 @@ async function origin(): Promise<string> {
 
 /** プランを開始する: Stripe Checkout へ（owner のみ） */
 export async function startCheckout() {
+  blockWritesInMaintenance(BACK);
   const ctx = await requireOwner("members:manage", BACK);
   const stripe = getStripe();
   const env = stripeEnv();
@@ -53,6 +55,7 @@ export async function startCheckout() {
 
 /** お支払い方法の変更・解約: Stripe Customer Portal へ（owner のみ） */
 export async function openPortal() {
+  blockWritesInMaintenance(BACK);
   const ctx = await requireOwner("members:manage", BACK);
   const stripe = getStripe();
   if (!stripe) return fail("ただいま準備中です");

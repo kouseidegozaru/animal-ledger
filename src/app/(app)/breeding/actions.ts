@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { blockWritesInMaintenance } from "@/lib/maintenance";
 import { requireLedger } from "@/lib/ledger/context";
 import { intakeBreeding } from "@/lib/agents/intake";
 import { validateBreeding } from "@/lib/agents/validation";
@@ -10,6 +11,7 @@ import { todayJst } from "@/lib/dates";
 import type { AnimalRow, BreedingRow, Issue } from "@/lib/types";
 
 export async function saveBreeding(fd: FormData) {
+  blockWritesInMaintenance("/breeding");
   const ctx = await requireLedger();
   const draft = intakeBreeding(Object.fromEntries(fd));
   const result = validateBreeding(draft, todayJst());

@@ -5,6 +5,7 @@ import type { Issue } from "../types";
 import { redirect } from "next/navigation";
 import type { LedgerContext } from "./context";
 import { ReadOnlyError } from "../billing/access";
+import { MaintenanceReadOnlyError, assertWritable } from "../maintenance";
 
 export type { LedgerTable } from "../db/types";
 import type { LedgerTable } from "../db/types";
@@ -28,6 +29,8 @@ export async function saveLedgerRecord<T extends object>(
     withRetention?: boolean;
   },
 ): Promise<SaveOutcome> {
+  // メンテナンス（読み取り専用モード）: 全事業所で書き込み不可
+  assertWritable();
   // 課金ゲート: 無料期間が終了し有効なサブスクが無い事業所は書き込み不可（閲覧・出力は可）
   if (ctx.access.level === "readonly") throw new ReadOnlyError();
   const { db, user, business, audit } = ctx;
@@ -61,7 +64,7 @@ export function savedQuery(o: SaveOutcome): string {
   return `?saved=${o.status}${o.issues.some((i) => i.severity === "error") ? "&errors=1" : ""}`;
 }
 
-/** Server Action 用: 閲覧のみの事業所なら、一覧画面へエラー付きで戻す（それ以外の例外はそのまま投げる） */
+/** Server Action 用: 閲覧のみの事業所・メンテナンス中なら、一覧画面へエラー付きで戻す（それ以外の例外はそのまま投げる） */
 export async function saveOrRedirect<T extends object>(
   ctx: LedgerContext,
   backPath: string,
@@ -70,7 +73,7 @@ export async function saveOrRedirect<T extends object>(
   try {
     return await saveLedgerRecord(ctx, args);
   } catch (e) {
-    if (e instanceof ReadOnlyError) redirect(`${backPath}?error=${encodeURIComponent(e.message)}`);
+    if (e instanceof ReadOnlyError || e instanceof MaintenanceReadOnlyError) redirect(`${backPath}?error=${encodeURIComponent(e.message)}`);
     throw e;
   }
 }

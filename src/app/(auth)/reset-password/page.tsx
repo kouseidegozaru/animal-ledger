@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { resetPasswordAction } from "../actions";
 import { isPlanetScale } from "@/lib/backend";
 import { MAX_PASSWORD_LENGTH } from "@/lib/auth/password";
+import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 
 // APP_BACKEND を実行時に読む（ビルド時に旧系の 404 として固定されないように）
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
       <h1 style={{ textAlign: "center", marginBottom: "1rem" }}>🐾 どうぶつ台帳</h1>
       <div className="card">
         <h1>新しいパスワードの設定</h1>
+        <MaintenanceBanner />
         {error && <div className="notice danger">{error}</div>}
         {!valid ? (
           <>

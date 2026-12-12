@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getSessionUser } from "@/lib/auth/server";
 import { isUuid } from "@/lib/permissions";
 import { acceptInvite } from "./actions";
+import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 
 export const metadata: Metadata = { title: "招待を受ける", robots: { index: false, follow: false } };
 
@@ -31,6 +32,7 @@ export default async function InvitePage({
           </>
         ) : (
           <>
+            <MaintenanceBanner />
             {error && <div className="notice danger">{error}</div>}
             <p>{user.email} でログイン中です。下のボタンから、招待された事業所に参加できます。</p>
             <form action={acceptInvite}>

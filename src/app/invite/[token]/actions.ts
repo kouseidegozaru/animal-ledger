@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { blockWritesInMaintenance } from "@/lib/maintenance";
 import { getAccountDb } from "@/lib/auth/server";
 import { isUuid } from "@/lib/permissions";
 import { AuditAgent } from "@/lib/agents/audit";
@@ -8,6 +9,7 @@ import { AuditAgent } from "@/lib/agents/audit";
 export async function acceptInvite(fd: FormData) {
   const token = fd.get("token");
   if (!isUuid(token)) redirect("/dashboard");
+  blockWritesInMaintenance(`/invite/${token}`);
   const account = await getAccountDb();
   if (!account) redirect(`/login?next=${encodeURIComponent(`/invite/${token}`)}`);
   const r = await account.acceptInvite(token);

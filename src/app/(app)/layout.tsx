@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/ledger/context";
 import { logout } from "./actions";
+import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 
 // アプリ画面は検索結果に出さない（robots.txt でも disallow）
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -39,7 +40,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </form>
         </div>
       </header>
-      <main>{children}</main>
+      <main>
+        <MaintenanceBanner />
+        {children}
+      </main>
     </>
   );
 }

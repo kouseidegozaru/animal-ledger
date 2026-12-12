@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { isPlanetScale } from "@/lib/backend";
 import { getSessionUser } from "@/lib/auth/server";
+import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 
 export const metadata: Metadata = {
   title: "ログイン",
@@ -24,6 +25,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="card">
         <h1>ログイン</h1>
         {!ps && !supabaseEnv() && <div className="notice danger">Supabase の環境変数が未設定です（.env.example を参照）。</div>}
+        <MaintenanceBanner />
         {error && <div className="notice danger">{error}</div>}
         {info && <div className="notice ok">{info}</div>}
         <form action={login}>
