@@ -14,6 +14,8 @@ grant connect on database animal_ledger to al_migrator, al_app;
 revoke all on schema public from public;
 alter schema public owner to al_owner;
 grant usage, create on schema public to al_owner;
+-- stage-auth.sql / new-changelog.sql が al_owner で作業用スキーマ _migration を作るため（無いと import-auth が permission denied for database で止まる。2026-12-12 リハーサルで検出）
+grant create on database animal_ledger to al_owner;
 
 -- 日時の JSON 表記を Supabase（UTC）と揃える。Web 経路の文タイムアウトは計画書 §3.8（15秒）
 alter database animal_ledger set timezone to 'UTC';
