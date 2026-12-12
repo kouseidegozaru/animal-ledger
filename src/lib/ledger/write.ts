@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import type { LedgerContext } from "./context";
 import { ReadOnlyError } from "../billing/access";
 
-export type LedgerTable = "animals" | "care_records" | "daily_logs" | "breeding_records";
+export type { LedgerTable } from "../db/types";
+import type { LedgerTable } from "../db/types";
 
 export interface SaveOutcome {
   id: string;
@@ -29,7 +30,7 @@ export async function saveLedgerRecord<T extends object>(
 ): Promise<SaveOutcome> {
   // 課金ゲート: 無料期間が終了し有効なサブスクが無い事業所は書き込み不可（閲覧・出力は可）
   if (ctx.access.level === "readonly") throw new ReadOnlyError();
-  const { supabase, user, business, audit } = ctx;
+  const { db, user, business, audit } = ctx;
   const { table, draft, result } = args;
   const issues = [...result.issues, ...(args.extraIssues ?? [])];
   const row: Record<string, unknown> = { ...draft.data, status: result.status, issues };
@@ -38,19 +39,12 @@ export async function saveLedgerRecord<T extends object>(
   let id = args.id ?? null;
   let previousStatus: string | null = null;
   if (id) {
-    const { data: before } = await supabase.from(table).select("status").eq("id", id).eq("business_id", business.id).maybeSingle();
+    const before = await db.get<{ status: string }>(table, id);
     if (!before) throw new Error("対象の記録が見つかりません");
     previousStatus = before.status;
-    const { error } = await supabase.from(table).update(row).eq("id", id).eq("business_id", business.id);
-    if (error) throw new Error(`保存できませんでした：${error.message}`);
+    await db.updateRecord(table, id, row);
   } else {
-    const { data, error } = await supabase
-      .from(table)
-      .insert({ ...row, business_id: business.id })
-      .select("id")
-      .single();
-    if (error || !data) throw new Error(`保存できませんでした：${error?.message ?? "不明なエラー"}`);
-    id = data.id as string;
+    id = await db.insertRecord(table, row);
   }
 
   const base = { businessId: business.id, actorId: user.id, entityType: args.entityType, entityId: id };

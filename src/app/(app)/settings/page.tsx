@@ -1,29 +1,23 @@
 import { requireUser } from "@/lib/ledger/context";
 import { BUSINESS_TYPES, BUSINESS_TYPE_LABEL } from "@/lib/types";
 import { Field, PageHeader } from "@/components/ui";
-import { can, ROLE_LABEL, type Role } from "@/lib/permissions";
+import { can, ROLE_LABEL } from "@/lib/permissions";
+import type { InviteRow, MemberRow } from "@/lib/db/types";
 import CopyButton from "@/components/CopyButton";
 import { TrackOnMount } from "@/components/Tracked";
 import { saveBusiness } from "./actions";
 import { inviteMember, removeMember, revokeInvite } from "./member-actions";
 
-interface MemberRow { id: string; user_id: string; role: Role; invited_email: string | null; created_at: string }
-interface InviteRow { id: string; email: string; role: Role; token: string; expires_at: string }
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; new?: string; error?: string; setup?: string; invited?: string; revoked?: string; removed?: string }> }) {
-  const { business, role, supabase, user } = await requireUser();
+  const { business, role, db, user } = await requireUser();
   const canEdit = !business || can(role, "business:update");
   const isOwner = !!business && can(role, "members:manage");
   const sp = await searchParams;
   let members: MemberRow[] = [];
   let invites: InviteRow[] = [];
-  if (business && isOwner) {
-    const [m, i] = await Promise.all([
-      supabase.from("business_members").select("id,user_id,role,invited_email,created_at").eq("business_id", business.id).order("created_at"),
-      supabase.from("business_invites").select("id,email,role,token,expires_at").eq("business_id", business.id).eq("status", "pending").gt("expires_at", new Date().toISOString()).order("created_at"),
-    ]);
-    members = (m.data as MemberRow[] | null) ?? [];
-    invites = (i.data as InviteRow[] | null) ?? [];
+  if (business && isOwner && db) {
+    [members, invites] = await Promise.all([db.listMembers(), db.listPendingInvites(new Date().toISOString())]);
   }
   return (
     <>

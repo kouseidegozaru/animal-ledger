@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
 import { supabaseEnv } from "@/lib/supabase/env";
+import { isPlanetScale } from "@/lib/backend";
+import { getSessionUser } from "@/lib/auth/server";
 import { TrackedLink } from "@/components/Tracked";
 import { J } from "@/components/Jp";
 import { LpTabs } from "@/components/LpTabs";
@@ -19,11 +20,9 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 async function isSignedIn(): Promise<boolean> {
-  if (!supabaseEnv()) return false;
+  if (!isPlanetScale() && !supabaseEnv()) return false;
   try {
-    const supabase = await createClient();
-    const { data } = await supabase.auth.getUser();
-    return !!data.user;
+    return !!(await getSessionUser());
   } catch {
     return false;
   }

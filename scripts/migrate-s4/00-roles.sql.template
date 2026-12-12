@@ -1,0 +1,24 @@
+-- どうぶつ台帳 S4: 新DB（PlanetScale animal_ledger）のロール作成（T-1日に管理ロールで1回だけ実行）
+-- これはテンプレート。パスワードはここに書かず、psql の \password で対話的に設定する（値をファイル・ログに残さない）。
+-- 計画書 §3.9 の命名: al_owner（オブジェクト所有者・NOLOGIN）、al_migrator（移行・マイグレーション用）、al_app（Web 経路・DML のみ）
+\set ON_ERROR_STOP on
+
+create role al_owner nologin;
+create role al_migrator login in role al_owner;   -- 移行作業中だけ LOGIN。終わったら alter role al_migrator nologin;
+create role al_app login connection limit 10;     -- Hyperdrive の接続上限と合わせる（§3.8）
+-- \password al_migrator
+-- \password al_app
+
+revoke connect on database animal_ledger from public;
+grant connect on database animal_ledger to al_migrator, al_app;
+revoke all on schema public from public;
+alter schema public owner to al_owner;
+grant usage, create on schema public to al_owner;
+
+-- 日時の JSON 表記を Supabase（UTC）と揃える。Web 経路の文タイムアウトは計画書 §3.8（15秒）
+alter database animal_ledger set timezone to 'UTC';
+alter role al_app set statement_timeout = '15s';
+alter role al_app set idle_in_transaction_session_timeout = '30s';
+
+-- 以降の 01-schema.sql / 02-post-data.sql は al_migrator で実行する（オブジェクトの所有者を al_owner にするため）:
+--   set role al_owner;  （migrate.sh が各ファイルの先頭で実行する）

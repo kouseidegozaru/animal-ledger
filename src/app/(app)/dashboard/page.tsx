@@ -10,19 +10,18 @@ import { PageHeader, WarningList, fmt } from "@/components/ui";
 
 export default async function DashboardPage() {
   const ctx = await requireLedger();
-  const { supabase, business } = ctx;
+  const { db, business } = ctx;
   const today = todayJst();
   const deadline = nextReportDeadline(today);
-  const b = business.id;
-  const [{ data: todayLogs }, { data: breeding }, { data: animals }, { data: recentCare }, { data: recentDaily }, submission, drafts] = await Promise.all([
-    supabase.from("daily_logs").select("*").eq("business_id", b).eq("log_date", today),
-    supabase.from("breeding_records").select("*").eq("business_id", b),
-    supabase.from("animals").select("*").eq("business_id", b).eq("status", "confirmed"),
-    supabase.from("care_records").select("*").eq("business_id", b).order("created_at", { ascending: false }).limit(5),
-    supabase.from("daily_logs").select("*").eq("business_id", b).order("created_at", { ascending: false }).limit(5),
+  const newest = { order: [{ col: "created_at", ascending: false }], limit: 5 };
+  const [todayLogs, breeding, animals, recentCare, recentDaily, submission, drafts] = await Promise.all([
+    db.list<DailyLogRow>("daily_logs", { where: [{ col: "log_date", op: "eq", value: today }] }),
+    db.list<BreedingRow>("breeding_records"),
+    db.list<AnimalRow>("animals", { where: [{ col: "status", op: "eq", value: "confirmed" }] }),
+    db.list<CareRecordRow>("care_records", newest),
+    db.list<DailyLogRow>("daily_logs", newest),
     loadSubmission(ctx, deadline.fiscalYear),
-    Promise.all(["animals", "care_records", "daily_logs", "breeding_records"].map((t) =>
-      supabase.from(t).select("id", { count: "exact", head: true }).eq("business_id", b).eq("status", "draft"))),
+    Promise.all((["animals", "care_records", "daily_logs", "breeding_records"] as const).map((t) => db.countDrafts(t))),
   ]);
 
   const logs = (todayLogs ?? []) as DailyLogRow[];
@@ -34,7 +33,7 @@ export default async function DashboardPage() {
     .filter((a) => a.sex === "female" && records.some((r) => r.mother_id === a.id))
     .map((a) => ({ a, s: summarizeMother(a, records.filter((r) => r.mother_id === a.id)) }))
     .filter(({ s }) => s.warnings.length > 0);
-  const draftCount = drafts.reduce((n, r) => n + (r.count ?? 0), 0);
+  const draftCount = drafts.reduce((n, c) => n + c, 0);
   const submitted = submission?.status === "submitted";
   const deadlineClass = submitted ? "ok" : deadline.daysLeft <= 14 ? "danger" : deadline.daysLeft <= 45 ? "warn" : "";
 

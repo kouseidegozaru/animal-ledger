@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { compactRow, rowFromCheckoutSession, rowFromSubscription, type SubscriptionRowInput } from "@/lib/billing/webhook";
+import { getSystemDb } from "@/lib/auth/server";
+import { rowFromCheckoutSession, rowFromSubscription, type SubscriptionRowInput } from "@/lib/billing/webhook";
 
 export const runtime = "nodejs";
 
@@ -35,9 +35,12 @@ export async function POST(req: Request) {
   }
   if (!row) return NextResponse.json({ received: true, ignored: true }); // business_id が無いイベントは対象外（再送不要）
 
-  const admin = createAdminClient();
-  if (!admin) return NextResponse.json({ error: "service role not configured" }, { status: 503 });
-  const { error } = await admin.from("subscriptions").upsert(compactRow(row), { onConflict: "business_id" });
-  if (error) return NextResponse.json({ error: "db error" }, { status: 500 }); // 500 なら Stripe が再送する
+  const db = await getSystemDb().catch(() => null);
+  if (!db) return NextResponse.json({ error: "service role not configured" }, { status: 503 });
+  try {
+    await db.upsertSubscription(row);
+  } catch {
+    return NextResponse.json({ error: "db error" }, { status: 500 }); // 500 なら Stripe が再送する
+  }
   return NextResponse.json({ received: true });
 }

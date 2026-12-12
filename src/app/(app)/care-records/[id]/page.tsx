@@ -5,11 +5,11 @@ import { PageHeader } from "@/components/ui";
 import CareForm from "../CareForm";
 
 export default async function EditCareRecordPage({ params }: { params: Promise<{ id: string }> }) {
-  const { supabase, business } = await requireLedger();
+  const { db } = await requireLedger();
   const { id } = await params;
-  const [{ data: rec }, { data: animals }] = await Promise.all([
-    supabase.from("care_records").select("*").eq("id", id).eq("business_id", business.id).maybeSingle(),
-    supabase.from("animals").select("*").eq("business_id", business.id).order("name"),
+  const [rec, animals] = await Promise.all([
+    db.get<CareRecordRow>("care_records", id),
+    db.list<AnimalRow>("animals", { order: [{ col: "name", ascending: true }] }),
   ]);
   if (!rec) notFound();
   return (

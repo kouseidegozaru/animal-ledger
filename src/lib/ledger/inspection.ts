@@ -26,25 +26,23 @@ export function parsePeriod(from: string | null | undefined, to: string | null |
 }
 
 export async function loadInspectionData(ctx: LedgerContext, from: string, to: string): Promise<InspectionData> {
-  const { supabase, business } = ctx;
-  const b = business.id;
+  const { db } = ctx;
+  const period = (col: string, f: string, t: string) => [
+    { col, op: "gte" as const, value: f },
+    { col, op: "lte" as const, value: t },
+  ];
   const [animals, care, daily, breeding, audit] = await Promise.all([
-    supabase.from("animals").select("*").eq("business_id", b).order("created_at"),
-    supabase.from("care_records").select("*").eq("business_id", b).gte("record_date", from).lte("record_date", to).order("record_date"),
-    supabase.from("daily_logs").select("*").eq("business_id", b).gte("log_date", from).lte("log_date", to).order("log_date"),
+    db.list<AnimalRow>("animals", { order: [{ col: "created_at", ascending: true }] }),
+    db.list<CareRecordRow>("care_records", { where: period("record_date", from, to), order: [{ col: "record_date", ascending: true }] }),
+    db.list<DailyLogRow>("daily_logs", { where: period("log_date", from, to), order: [{ col: "log_date", ascending: true }] }),
     // 繁殖: 交配日または出産日が期間内
-    supabase.from("breeding_records").select("*").eq("business_id", b)
-      .or(`and(mating_date.gte.${from},mating_date.lte.${to}),and(birth_date.gte.${from},birth_date.lte.${to})`).order("mating_date"),
-    supabase.from("audit_logs").select("*").eq("business_id", b).gte("created_at", `${from}T00:00:00+09:00`).lte("created_at", `${to}T23:59:59.999+09:00`).order("id"),
+    db.breedingInPeriod(from, to),
+    db.list<AuditRow>("audit_logs", {
+      where: period("created_at", `${from}T00:00:00+09:00`, `${to}T23:59:59.999+09:00`),
+      order: [{ col: "id", ascending: true }],
+    }),
   ]);
-  return {
-    from, to,
-    animals: (animals.data ?? []) as AnimalRow[],
-    care: (care.data ?? []) as CareRecordRow[],
-    daily: (daily.data ?? []) as DailyLogRow[],
-    breeding: (breeding.data ?? []) as BreedingRow[],
-    audit: (audit.data ?? []) as AuditRow[],
-  };
+  return { from, to, animals, care, daily, breeding, audit };
 }
 
 export interface Table { key: LedgerKey; title: string; header: string[]; rows: CsvCell[][] }

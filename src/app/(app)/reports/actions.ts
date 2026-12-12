@@ -3,7 +3,6 @@
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/ledger/context";
 import { loadReportSummary, parseYear } from "@/lib/ledger/queries";
-import { supabaseReportStore } from "@/lib/ledger/stores";
 import { ApprovalRequiredError, finalizeSubmission, grantApproval, requestSubmission } from "@/lib/agents/report";
 import { todayJst } from "@/lib/dates";
 import { nextReportDeadline } from "@/lib/agents/report";
@@ -24,7 +23,7 @@ export async function submitReport(fd: FormData) {
       shownDigest: String(fd.get("digest") ?? ""),
       approvedBy: ctx.user.id,
     });
-    await finalizeSubmission({ store: supabaseReportStore(ctx.supabase), audit: ctx.audit }, { businessId: ctx.business.id, summary, approval });
+    await finalizeSubmission({ store: { submitConfirmed: (i) => ctx.db.submitReport(i) }, audit: ctx.audit }, { businessId: ctx.business.id, summary, approval });
   } catch (e) {
     if (e instanceof ApprovalRequiredError) {
       redirect(`/reports/confirm?year=${year}&error=${encodeURIComponent(e.message)}`);
