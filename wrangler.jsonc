@@ -12,6 +12,9 @@
     { "binding": "WORKER_SELF_REFERENCE", "service": "animal-ledger-verify" }
   ],
   "observability": { "enabled": true },
+  // S4: PlanetScale Postgres（animal_ledger、接続ユーザー al_app）への Hyperdrive。キャッシュ無効・origin connection limit 5。
+  // APP_BACKEND=planetscale のときだけ使われる（既定の Supabase では未使用）。
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "839ab97999d640d2977603f2f4742eab" }],
   // S4（Better Auth）用の公開値。APP_BACKEND=planetscale のときだけ使われる（既定の Supabase では未使用）。
   // 秘密値（BETTER_AUTH_SECRET・RESEND_API_KEY など）は wrangler secret で入れる。APP_BACKEND・MAINTENANCE_READONLY はここに書かない
   // （凍結・切替の当夜に、この vars に足してデプロイする。手順は scripts/migrate-s4/README.md）。
