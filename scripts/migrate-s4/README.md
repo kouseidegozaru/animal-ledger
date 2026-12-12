@@ -45,7 +45,7 @@
 ## 当日の流れ（計画書 §6.1 の時刻表に対応）
 
 ```bash
-export OLD_DATABASE_URL=…   # Supabase の直接接続（postgres）
+export OLD_DATABASE_URL=…   # Supabase の postgres ロール。直接接続 db.<ref> は IPv6 のみで Actions から届かないため、セッションモードのプーラー（aws-1-ap-northeast-1.pooler.supabase.com:5432、ユーザー postgres.<ref>）
 export NEW_DATABASE_URL=…   # PlanetScale の直接接続（al_migrator）
 export WORKDIR=$(mktemp -d) # パスワードハッシュを含むファイルを置く。終わったら削除
 S=scripts/migrate-s4/migrate.sh
@@ -66,6 +66,21 @@ CONFIRM=yes $S changelog           # T+45分: R4 の備え
 ```
 
 切替は「`APP_BACKEND=planetscale` を設定してデプロイ」だけ（再ビルド不要）。Worker のバージョン単位で戻せる。
+
+**デプロイのたびに Hyperdrive のローカル用ダミー接続文字列を付ける。** `wrangler.jsonc` に Hyperdrive バインディングが入ってからは、
+`npx @opennextjs/cloudflare deploy` がアップロード前にローカル用の Platform Proxy を起動し、
+`CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` が無いと `UserError` で止まる（本番には何もデプロイされない）。
+凍結（`MAINTENANCE_READONLY=1`）・切替（`APP_BACKEND=planetscale`）・解除のデプロイと、R1/R3 の戻しのデプロイすべてで次を付ける。
+値はローカル専用のダミーで、本番の Hyperdrive の接続先には影響しない。
+
+```bash
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://local:local@127.0.0.1:5432/local \
+  npx @opennextjs/cloudflare deploy
+```
+
+**実行場所**: 作業端末に psql が無い場合は、verify-repo（`kouseidegozaru/infra-migration-verify`）の `s4-prod-migrate` ワークフローで実行する。
+入力 `steps` にカンマ区切りで step を並べ（例: `preflight`、`dump,restore,import-auth,post-data`）、状態を変える step を含むときは `confirm` に `yes` を入れる。
+dump の成果物はランナーの一時領域にしか無いため、`restore` / `import-auth` は同じ実行内で `dump` の後に置く。
 
 ## 戻し方
 
