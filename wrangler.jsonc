@@ -20,6 +20,7 @@
   // （凍結・切替の当夜に、この vars に足してデプロイする。手順は scripts/migrate-s4/README.md）。
   "vars": {
     "BETTER_AUTH_URL": "https://animal-ledger.app",
-    "MAIL_FROM": "どうぶつ台帳 <no-reply@animal-ledger.app>"
+    "MAIL_FROM": "どうぶつ台帳 <no-reply@animal-ledger.app>",
+    "APP_BACKEND": "planetscale"
   }
 }
