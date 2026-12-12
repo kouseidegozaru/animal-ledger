@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { blockWritesInMaintenance } from "@/lib/maintenance";
 import { requireUser } from "@/lib/ledger/context";
 import { can } from "@/lib/permissions";
 import { intakeBusiness } from "@/lib/agents/intake";
@@ -8,6 +9,7 @@ import { validateBusiness } from "@/lib/agents/validation";
 import { AuditAgent } from "@/lib/agents/audit";
 
 export async function saveBusiness(fd: FormData) {
+  blockWritesInMaintenance("/settings");
   const { account, user, business, role, db } = await requireUser();
   // 既存事業所の設定変更は owner のみ（RLS でも拒否される）。事業所が無い場合の新規作成は誰でも可
   if (business && !can(role, "business:update")) redirect("/settings?error=" + encodeURIComponent("事業所設定を変更できるのは責任者（owner）だけです"));

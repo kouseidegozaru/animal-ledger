@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { signup } from "../actions";
 import { isPlanetScale } from "@/lib/backend";
 import { getSessionUser } from "@/lib/auth/server";
+import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 
 export const metadata: Metadata = {
   title: "新規登録（30日間無料）",
@@ -21,6 +22,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <h1 style={{ textAlign: "center", marginBottom: "1rem" }}>🐾 どうぶつ台帳</h1>
       <div className="card">
         <h1>新規登録</h1>
+        <MaintenanceBanner />
         {error && <div className="notice danger">{error}</div>}
         <TrackedForm action={signup} track={{ name: "sign_up", params: { method: "email" } }}>
           {safeNext && <input type="hidden" name="next" value={safeNext} />}

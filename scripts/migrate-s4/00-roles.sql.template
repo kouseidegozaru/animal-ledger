@@ -1,5 +1,7 @@
 -- どうぶつ台帳 S4: 新DB（PlanetScale animal_ledger）のロール作成（T-1日に管理ロールで1回だけ実行）
 -- これはテンプレート。パスワードはここに書かず、psql の \password で対話的に設定する（値をファイル・ログに残さない）。
+-- 本番は 2026-12-12 に infra-migration-verify の s4-prod-roles ワークフローで適用済み（パスワードは SCRAM verifier で設定。
+-- ログイン名は PlanetScale の規則で <role>.<branch id>、例: al_app.<branch id>）。
 -- 計画書 §3.9 の命名: al_owner（オブジェクト所有者・NOLOGIN）、al_migrator（移行・マイグレーション用）、al_app（Web 経路・DML のみ）
 \set ON_ERROR_STOP on
 
@@ -9,6 +11,8 @@ create role al_app login connection limit 10;     -- Hyperdrive の接続上限�
 -- \password al_migrator
 -- \password al_app
 
+-- 管理ロール（PlanetScale の pscale_api_*）は superuser ではないため、public スキーマの所有者を al_owner に変えるには al_owner のメンバーである必要がある
+grant al_owner to current_user;
 revoke connect on database animal_ledger from public;
 grant connect on database animal_ledger to al_migrator, al_app;
 revoke all on schema public from public;

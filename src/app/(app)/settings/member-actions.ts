@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { blockWritesInMaintenance } from "@/lib/maintenance";
 import { requireOwner } from "@/lib/ledger/context";
 import { isRole, isUuid, normalizeEmail } from "@/lib/permissions";
 
@@ -10,6 +11,7 @@ const err = (m: string) => back("error=" + encodeURIComponent(m));
 // 監査ログは追記専用で消せないため、payload にメールアドレスは入れない（招待 ID・role のみ）
 
 export async function inviteMember(fd: FormData) {
+  blockWritesInMaintenance("/settings");
   const ctx = await requireOwner("members:manage", "/settings");
   const email = normalizeEmail(fd.get("email"));
   const role = fd.get("role");
@@ -31,6 +33,7 @@ export async function inviteMember(fd: FormData) {
 }
 
 export async function revokeInvite(fd: FormData) {
+  blockWritesInMaintenance("/settings");
   const ctx = await requireOwner("members:manage", "/settings");
   const id = fd.get("id");
   if (!isUuid(id)) redirect(err("対象の招待が見つかりませんでした"));
@@ -44,6 +47,7 @@ export async function revokeInvite(fd: FormData) {
 }
 
 export async function removeMember(fd: FormData) {
+  blockWritesInMaintenance("/settings");
   const ctx = await requireOwner("members:manage", "/settings");
   const id = fd.get("id");
   if (!isUuid(id)) redirect(err("対象のメンバーが見つかりませんでした"));
