@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { BuildWatcher } from "@/components/BuildWatcher";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
@@ -26,6 +27,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GoogleAnalytics />
         {children}
         <SiteFooter />
+        {/* 新しいビルドが出たら次の画面遷移で読み直す（何も描かない） */}
+        <BuildWatcher />
       </body>
     </html>
   );

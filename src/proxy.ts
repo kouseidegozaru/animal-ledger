@@ -10,8 +10,9 @@ import { appBackend } from "./lib/backend";
 
 // 未ログインでも見られるパス。"/" は完全一致のみ（前方一致にすると全ページが公開になる）
 // "/api/webhooks" は外部サービスからの署名付きコールバック（Stripe Webhook）用。認証は各ハンドラの署名検証で行う
+// "/api/version" は新ビルド検出（src/components/BuildWatcher.tsx）用。ビルド ID だけを返す
 // "/api/auth" "/forgot-password" "/reset-password" は新バックエンド（Better Auth）の確認・再設定リンク用（旧系では 404）
-const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/legal", "/invite", "/help", "/llms.txt", "/sitemap.xml", "/robots.txt", "/opengraph-image", "/api/webhooks", "/api/auth", "/forgot-password", "/reset-password"];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/legal", "/invite", "/help", "/llms.txt", "/sitemap.xml", "/robots.txt", "/opengraph-image", "/api/webhooks", "/api/version", "/api/auth", "/forgot-password", "/reset-password"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
