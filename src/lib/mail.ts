@@ -21,7 +21,7 @@ export function resendMailer(env: Record<string, string | undefined> = process.e
     const res = await fetchImpl("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({ from, to: [m.to], subject: m.subject, text: m.text }),
+      body: JSON.stringify({ from, to: [m.to], subject: m.subject, text: m.text, reply_to: "animalledger@gmail.com" }),
     });
     if (!res.ok) throw new Error(`メールを送信できませんでした（${res.status}）`);
   };
