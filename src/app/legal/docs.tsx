@@ -22,7 +22,7 @@ const Kv = ({ rows }: { rows: [string, ReactNode][] }) => (
 const terms: LegalDoc = {
   title: "利用規約",
   description: `${SITE_NAME}の利用規約。サービス内容、料金、禁止事項、データの保存、免責、解約・データ削除、準拠法について定めています。`,
-  revised: "2026-12-10",
+  revised: "2026-12-14",
   body: (
     <>
       <p>この利用規約（以下「本規約」）は、{OPERATOR.name}（以下「運営者」）が提供する「{SITE_NAME}」（以下「本サービス」）の利用条件を定めるものです。本サービスを利用する方（以下「利用者」）は、本規約に同意したうえでご利用ください。</p>
@@ -59,7 +59,7 @@ const terms: LegalDoc = {
       <h2>5. 免責</h2>
       <ol>
         <li>運営者は、本サービスの内容・正確性・継続性を保証しません（法令で許される範囲に限ります）。</li>
-        <li>通信障害、システムの保守、外部サービス（Supabase、Vercel、Stripe など）の障害その他の事由により、本サービスの全部または一部が一時的に利用できない場合があります。</li>
+        <li>通信障害、システムの保守、外部サービス（PlanetScale、Cloudflare、Stripe など）の障害その他の事由により、本サービスの全部または一部が一時的に利用できない場合があります。</li>
         <li>運営者の故意または重過失による場合を除き、本サービスの利用により利用者に生じた損害について、運営者は、利用者が直近1か月に支払った料金の額を上限として責任を負います。</li>
       </ol>
 
@@ -85,7 +85,7 @@ const terms: LegalDoc = {
 const privacy: LegalDoc = {
   title: "プライバシーポリシー",
   description: `${SITE_NAME}が取り扱う個人情報の種類、利用目的、委託先、安全管理、開示等の請求についてのプライバシーポリシーです。`,
-  revised: "2026-12-10",
+  revised: "2026-12-14",
   body: (
     <>
       <p>{OPERATOR.name}（以下「運営者」）は、{SITE_NAME}（以下「本サービス」）で取り扱う個人情報を、個人情報の保護に関する法律その他の法令を守り、次のとおり取り扱います。</p>
@@ -126,8 +126,8 @@ const privacy: LegalDoc = {
         <table className="grid-table">
           <thead><tr><th>委託先</th><th>委託する内容</th></tr></thead>
           <tbody>
-            <tr><td>Supabase, Inc.</td><td>データベース（アカウント・台帳データの保管）</td></tr>
-            <tr><td>Vercel Inc.</td><td>ホスティング（サーバ・配信）</td></tr>
+            <tr><td>PlanetScale, Inc.</td><td>データベース（アカウント・台帳データの保管）</td></tr>
+            <tr><td>Cloudflare, Inc.</td><td>ホスティング（サーバ・配信）</td></tr>
             <tr><td>Stripe, Inc.</td><td>料金の決済</td></tr>
             <tr><td>Google LLC（Google Analytics）</td><td>利用状況の分析</td></tr>
           </tbody>
