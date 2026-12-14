@@ -9,5 +9,9 @@ export function stripeEnv(): { secretKey: string; priceId: string } | null {
 
 export function getStripe(): Stripe | null {
   const env = stripeEnv();
-  return env ? new Stripe(env.secretKey) : null;
+  // Workers では Stripe SDK 既定の Node http クライアントがハングするため、
+  // fetch ベースのクライアントを明示する（MinHub の PR #133 と同じ問題）。
+  return env
+    ? new Stripe(env.secretKey, { httpClient: Stripe.createFetchHttpClient() })
+    : null;
 }
