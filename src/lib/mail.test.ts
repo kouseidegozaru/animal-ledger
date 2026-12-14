@@ -9,7 +9,7 @@ describe("認証メールの送信（Resend）", () => {
     expect(calls[0].url).toBe("https://api.resend.com/emails");
     expect((calls[0].init.headers as Record<string, string>).authorization).toBe("Bearer re_test");
     const body = JSON.parse(String(calls[0].init.body));
-    expect(body).toMatchObject({ to: ["a@example.test"], from: "どうぶつ台帳 <no-reply@example.test>" });
+    expect(body).toMatchObject({ to: ["a@example.test"], from: "どうぶつ台帳 <no-reply@example.test>", reply_to: "animalledger@gmail.com" });
     expect(body.text).toContain("https://x.test/api/auth/verify-email?token=t");
     expect(JSON.stringify(body)).not.toContain("re_test");
   });
