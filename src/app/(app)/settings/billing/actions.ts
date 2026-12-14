@@ -43,7 +43,9 @@ export async function startCheckout() {
       },
       ...(subscription?.stripe_customer_id
         ? { customer: subscription.stripe_customer_id }
-        : { customer_creation: "always" as const, customer_email: user.email ?? undefined }),
+        // subscription モードでは顧客は自動で作られるため customer_creation は使えない
+        // （指定すると `customer_creation can only be used in payment mode` で失敗する）。
+        : { customer_email: user.email ?? undefined }),
     });
     url = session.url;
   } catch {
