@@ -1,11 +1,11 @@
-// PlanetScale Postgres 実装（APP_BACKEND=planetscale）。RLS の代わりにアプリ層で認可する。
+// PlanetScale Postgres 実装（唯一のデータアクセス実装）。RLS の代わりにアプリ層で認可する。
 //
-// 認可の規則（supabase/migrations の RLS ポリシーと同じ）:
+// 認可の規則（移行前の RLS ポリシーと同じ）:
 //   - 事業所スコープの全 SQL に  business_id = $事業所  AND  app_has_business_access($事業所, $自分)  を付ける。
 //     → 他の事業所の行は「読めない（0件）」「書けない（0件 → 例外）」。事業所 ID を取り違えても漏れない（二重の条件）。
 //   - owner 限定の操作（事業所設定の変更・定期報告の提出・招待・メンバー削除）は app_is_business_owner を付ける。
 //   - 監査ログの追記は actor_id = 自分 のときだけ。UPDATE/DELETE の手段は持たない（DB のトリガでも拒否）。
-// 行の読み書きは to_jsonb / jsonb_populate_record を使い、PostgREST（Supabase）と同じ JSON 表現・型変換にそろえる。
+// 行の読み書きは to_jsonb / jsonb_populate_record を使い、移行前の PostgREST と同じ JSON 表現・型変換にそろえる。
 import type { AuditEntry, AuditStore } from "../agents/audit";
 import type { BreedingRow, BusinessRow, ReportSubmissionRow } from "../types";
 import { isRole, type Role } from "../permissions";

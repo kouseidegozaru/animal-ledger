@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hashPassword as scryptHash } from "better-auth/crypto";
 import { hashPassword, isBcryptHash, verifyPassword } from "./password";
 
-describe("パスワードの照合（Supabase の bcrypt を引き継ぐ）", () => {
+describe("パスワードの照合（移行前の bcrypt を引き継ぐ）", () => {
   it("別実装の既知のベクタ（OpenBSD/crypt_blowfish のテストベクタ）を照合できる", async () => {
     // crypt_blowfish の公開テストベクタ: "U*U" / $2a$05$CCCCCCCCCCCCCCCCCCCCC.
     const h = "$2a$05$CCCCCCCCCCCCCCCCCCCCC.E5YPO9kmyuRGyh0XouQYb4YMJKvyOeW";

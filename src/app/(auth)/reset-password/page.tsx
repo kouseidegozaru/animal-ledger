@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { resetPasswordAction } from "../actions";
-import { isPlanetScale } from "@/lib/backend";
 import { MAX_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 
-// APP_BACKEND を実行時に読む（ビルド時に旧系の 404 として固定されないように）
+// 読み取り専用モード（MAINTENANCE_READONLY）の案内を実行時に読む
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "新しいパスワードの設定", robots: { index: false, follow: false } };
 
 // 再設定メールのリンク（/api/auth/reset-password/<token>）から ?token=… 付きでここへ戻る
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string; error?: string }> }) {
-  if (!isPlanetScale()) notFound();
   const { token, error } = await searchParams;
   const valid = !!token && token !== "INVALID_TOKEN" && /^[A-Za-z0-9_-]{8,256}$/.test(token);
   return (

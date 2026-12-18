@@ -1,8 +1,7 @@
-// データアクセスの境界。旧（Supabase: PostgREST + RLS）と新（PlanetScale: SQL + アプリ層の認可）の2実装がある。
-//  - src/lib/db/supabase.ts … 移行前と同じクエリ（RLS が認可を担う）
-//  - src/lib/db/pg.ts       … すべての SQL に「事業所 ID の一致」と「呼び出しユーザーがその事業所のメンバーか（owner 操作は owner か）」
-//                             の述語を付ける。RLS のポリシーと同じ規則をアプリ層で実装したもの
-// 画面・Server Action はこのインターフェースだけを使い、どちらの実装かを意識しない。
+// データアクセスの境界。実装は src/lib/db/pg.ts（PlanetScale Postgres: SQL + アプリ層の認可）。
+//   すべての SQL に「事業所 ID の一致」と「呼び出しユーザーがその事業所のメンバーか（owner 操作は owner か）」
+//   の述語を付ける。移行前の RLS ポリシーと同じ規則をアプリ層で実装したもの。
+// 画面・Server Action はこのインターフェースだけを使う（テストでは差し替えられる）。
 import type { AuditStore } from "../agents/audit";
 import type { BusinessRow, BreedingRow, ReportSubmissionRow } from "../types";
 import type { Role } from "../permissions";

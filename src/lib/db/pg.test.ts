@@ -255,7 +255,7 @@ describe(`ドライバ: ${driver}`, () => {
     });
   });
 
-  describe("Supabase（PostgREST）と同じ JSON 表現・絞り込み", () => {
+  describe("移行前（PostgREST）と同じ JSON 表現・絞り込み", () => {
     it("日付は YYYY-MM-DD、日時は ISO 文字列、jsonb・配列はそのまま", async () => {
       const s = acct("alice").scope(A);
       const id = await s.insertRecord("care_records", {

@@ -1,12 +1,8 @@
-// 認証とデータアクセスの入口（サーバ専用）。APP_BACKEND で旧（Supabase）/新（PlanetScale + Better Auth）を切り替える。
-// 画面・Server Action はここだけを呼び、どちらのバックエンドかを意識しない。
+// 認証とデータアクセスの入口（サーバ専用）。PlanetScale Postgres（Hyperdrive 経由）+ Better Auth。
+// 画面・Server Action はここだけを呼ぶ。
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { PostgresJSDialect } from "kysely-postgres-js";
-import { appBackend } from "../backend";
-import { createClient } from "../supabase/server";
-import { createAdminClient } from "../supabase/admin";
-import { SupabaseAccountDb, SupabaseSystemDb } from "../db/supabase";
 import { PgAccountDb, PgSystemDb } from "../db/pg";
 import { getExecutor, getPostgres } from "../db/connection";
 import type { AccountDb, AppUser, SystemDb } from "../db/types";
@@ -14,7 +10,7 @@ import { createAuth, type Auth } from "./better-auth";
 import { resendMailer } from "../mail";
 import { applySetCookieHeaders, type CookieWriter } from "./cookies";
 
-// ---------------------------------------------------------------- Better Auth（新）
+// ---------------------------------------------------------------- Better Auth
 function authBaseURL(): string {
   const url = process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_SITE_URL;
   if (!url) throw new Error("BETTER_AUTH_URL（または NEXT_PUBLIC_SITE_URL）が設定されていません");
@@ -65,88 +61,59 @@ export async function callAuthEndpoint(path: string, body: unknown): Promise<{ s
 // ---------------------------------------------------------------- ログイン中のユーザー
 /** ログイン中のユーザー（未ログインなら null）。接続できない場合も null（保守的） */
 export const getSessionUser = cache(async (): Promise<AppUser | null> => {
-  if (appBackend() === "planetscale") {
-    try {
-      const auth = await getAuth();
-      const s = await auth.api.getSession({ headers: await headers() });
-      return s?.user ? { id: s.user.id, email: s.user.email ?? null } : null;
-    } catch (e) {
-      console.error("getSession failed", e);
-      return null;
-    }
+  try {
+    const auth = await getAuth();
+    const s = await auth.api.getSession({ headers: await headers() });
+    return s?.user ? { id: s.user.id, email: s.user.email ?? null } : null;
+  } catch (e) {
+    console.error("getSession failed", e);
+    return null;
   }
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
-  return { id: data.user.id, email: data.user.email ?? null };
 });
 
 /** ログイン中ユーザーのデータアクセス（未ログインなら null） */
 export const getAccountDb = cache(async (): Promise<AccountDb | null> => {
   const user = await getSessionUser();
   if (!user) return null;
-  if (appBackend() === "planetscale") return new PgAccountDb(await getExecutor(), user);
-  return new SupabaseAccountDb(await createClient(), user);
+  return new PgAccountDb(await getExecutor(), user);
 });
 
-/** Webhook 用（ユーザーに依らない書き込み）。設定が無ければ null */
-export async function getSystemDb(): Promise<SystemDb | null> {
-  if (appBackend() === "planetscale") return new PgSystemDb(await getExecutor());
-  const admin = createAdminClient();
-  return admin ? new SupabaseSystemDb(admin) : null;
+/** Webhook 用（ユーザーに依らない書き込み）。接続先が設定されていなければ例外 */
+export async function getSystemDb(): Promise<SystemDb> {
+  return new PgSystemDb(await getExecutor());
 }
 
 // ---------------------------------------------------------------- ログイン・登録・ログアウト・パスワード再設定
 export type SignInResult = { ok: true } | { ok: false; reason: "invalid" | "unverified" | "rate_limited" | "error" };
 
 export async function signInWithPassword(email: string, password: string): Promise<SignInResult> {
-  if (appBackend() === "planetscale") {
-    const { status } = await callAuthEndpoint("/sign-in/email", { email, password, rememberMe: true });
-    if (status === 200) return { ok: true };
-    if (status === 403) return { ok: false, reason: "unverified" }; // sendOnSignIn で確認メールを再送済み
-    if (status === 429) return { ok: false, reason: "rate_limited" };
-    if (status === 401 || status === 400) return { ok: false, reason: "invalid" };
-    return { ok: false, reason: "error" };
-  }
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  return error ? { ok: false, reason: "invalid" } : { ok: true };
+  const { status } = await callAuthEndpoint("/sign-in/email", { email, password, rememberMe: true });
+  if (status === 200) return { ok: true };
+  if (status === 403) return { ok: false, reason: "unverified" }; // sendOnSignIn で確認メールを再送済み
+  if (status === 429) return { ok: false, reason: "rate_limited" };
+  if (status === 401 || status === 400) return { ok: false, reason: "invalid" };
+  return { ok: false, reason: "error" };
 }
 
-export type SignUpResult = { ok: true; signedIn: boolean } | { ok: false; message: string };
+/** 成功時はメール確認待ち（autoSignIn: false のため、登録直後はログインしない） */
+export type SignUpResult = { ok: true } | { ok: false; message: string };
 
 /** callbackPath: 確認メールのリンクを開いた後に戻るサイト内パス */
-export async function signUpWithPassword(email: string, password: string, origin: string, callbackPath: string): Promise<SignUpResult> {
-  if (appBackend() === "planetscale") {
-    const { status, json } = await callAuthEndpoint("/sign-up/email", {
-      email, password, name: email.split("@")[0] || email, callbackURL: callbackPath,
-    });
-    if (status === 200) return { ok: true, signedIn: false };
-    if (status === 429) return { ok: false, message: "短時間に操作が集中しています。しばらく待ってからお試しください" };
-    const msg = typeof json?.message === "string" ? json.message : `エラー（${status}）`;
-    return { ok: false, message: msg };
-  }
-  const supabase = await createClient();
-  const next = callbackPath.startsWith("/invite/") ? callbackPath : null;
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { emailRedirectTo: `${origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}` },
+export async function signUpWithPassword(email: string, password: string, callbackPath: string): Promise<SignUpResult> {
+  const { status, json } = await callAuthEndpoint("/sign-up/email", {
+    email, password, name: email.split("@")[0] || email, callbackURL: callbackPath,
   });
-  if (error) return { ok: false, message: error.message };
-  return { ok: true, signedIn: !!data.session };
+  if (status === 200) return { ok: true };
+  if (status === 429) return { ok: false, message: "短時間に操作が集中しています。しばらく待ってからお試しください" };
+  const msg = typeof json?.message === "string" ? json.message : `エラー（${status}）`;
+  return { ok: false, message: msg };
 }
 
 export async function signOutCurrent(): Promise<void> {
-  if (appBackend() === "planetscale") {
-    await callAuthEndpoint("/sign-out", {});
-    return;
-  }
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  await callAuthEndpoint("/sign-out", {});
 }
 
-/** 新バックエンドのみ。登録の有無にかかわらず同じ結果を返す（列挙対策は Better Auth 側） */
+/** 登録の有無にかかわらず同じ結果を返す（列挙対策は Better Auth 側） */
 export async function requestPasswordReset(email: string): Promise<{ ok: boolean; rateLimited?: boolean }> {
   const { status } = await callAuthEndpoint("/request-password-reset", { email, redirectTo: "/reset-password" });
   return { ok: status === 200, rateLimited: status === 429 };

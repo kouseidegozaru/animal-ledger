@@ -28,7 +28,6 @@ describe("GET /api/version", () => {
   });
 
   it("未ログインでも /login へ飛ばされない（proxy の公開パス）", async () => {
-    vi.stubEnv("APP_BACKEND", "planetscale");
     const { proxy } = await import("@/proxy");
     const res = await proxy(new NextRequest("https://animal-ledger.app/api/version"));
     expect(res.headers.get("location")).toBeNull();

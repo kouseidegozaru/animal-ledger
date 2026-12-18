@@ -1,4 +1,4 @@
-// PlanetScale Postgres への接続（APP_BACKEND=planetscale のときだけ使う）。
+// PlanetScale Postgres への接続。
 //  * Workers では Hyperdrive バインディング HYPERDRIVE の接続文字列を使う（Hyperdrive 側でクエリキャッシュを無効化しておくこと）。
 //  * ローカル開発・移行作業では DATABASE_URL を使う。
 //  * Workers では I/O オブジェクトをリクエスト間で共有できないため、クライアントはリクエストごとに作る（React cache で1リクエスト1つ）。
@@ -17,7 +17,7 @@ async function connectionString(): Promise<string> {
     // Workers 外（next dev / テスト）では Cloudflare コンテキストが無い
   }
   const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("APP_BACKEND=planetscale ですが、Hyperdrive バインディング HYPERDRIVE も DATABASE_URL もありません");
+  if (!url) throw new Error("DB の接続先がありません（Hyperdrive バインディング HYPERDRIVE も DATABASE_URL も未設定）");
   return url;
 }
 

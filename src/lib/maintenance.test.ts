@@ -50,7 +50,7 @@ async function redirectTarget(p: Promise<unknown> | unknown): Promise<string> {
   throw new Error("redirect されなかった");
 }
 
-const ENV_KEYS = ["MAINTENANCE_READONLY", "APP_BACKEND", "STRIPE_WEBHOOK_SECRET", "STRIPE_SECRET_KEY"] as const;
+const ENV_KEYS = ["MAINTENANCE_READONLY", "STRIPE_WEBHOOK_SECRET", "STRIPE_SECRET_KEY"] as const;
 const saved: Record<string, string | undefined> = {};
 beforeEach(() => {
   for (const k of ENV_KEYS) saved[k] = process.env[k];
@@ -157,9 +157,8 @@ describe("Server Action（オン）", () => {
     expect(await redirectTarget(signup(fd({ next })))).toBe(`/signup?next=${next}&error=${MAINTENANCE_MESSAGE}`);
   });
 
-  it("パスワード再設定（新バックエンド）: 申請も変更も止める", async () => {
+  it("パスワード再設定: 申請も変更も止める", async () => {
     process.env.MAINTENANCE_READONLY = "1";
-    process.env.APP_BACKEND = "planetscale";
     const { forgotPassword, resetPasswordAction } = await import("@/app/(auth)/actions");
     expect(await redirectTarget(forgotPassword(fd({ email: "a@example.test" })))).toBe(`/forgot-password?error=${MAINTENANCE_MESSAGE}`);
     expect(await redirectTarget(resetPasswordAction(fd({ token: "t", password: "password123", password_confirm: "password123" })))).toBe(`/login?error=${MAINTENANCE_MESSAGE}`);
@@ -236,14 +235,13 @@ describe("Stripe Webhook", () => {
   });
 });
 
-describe("/api/auth（新バックエンド）", () => {
+describe("/api/auth（Better Auth）", () => {
   const call = async (path: string, method = "POST") => {
     const { POST, GET } = await import("@/app/api/auth/[...all]/route");
     return (method === "GET" ? GET : POST)(new Request(`https://example.test${path}`, { method }));
   };
   it("オン: 登録・再設定は 503、ログインは Better Auth に渡す", async () => {
     process.env.MAINTENANCE_READONLY = "1";
-    process.env.APP_BACKEND = "planetscale";
     for (const p of ["/api/auth/sign-up/email", "/api/auth/request-password-reset", "/api/auth/reset-password"]) {
       const res = await call(p);
       expect(res.status).toBe(503);
@@ -251,11 +249,6 @@ describe("/api/auth（新バックエンド）", () => {
     }
     expect(touched).not.toHaveBeenCalled();
     await expect(call("/api/auth/sign-in/email")).rejects.toThrow("getAuth");
-  });
-  it("旧バックエンドでは従来どおり 404", async () => {
-    process.env.MAINTENANCE_READONLY = "1";
-    delete process.env.APP_BACKEND;
-    expect((await call("/api/auth/sign-up/email")).status).toBe(404);
   });
 });
 
