@@ -1,5 +1,5 @@
-// Better Auth の設定（APP_BACKEND=planetscale）。フェーズ1の認証プロトタイプ（phase1/auth-proto.md）の方式:
-//   * Supabase の auth.users を UUID のまま public."user" へ、bcrypt ハッシュを加工せず account.password へ取り込む
+// Better Auth の設定（唯一の認証経路）。フェーズ1の認証プロトタイプ（phase1/auth-proto.md）の方式:
+//   * 移行前の認証基盤（GoTrue）の auth.users を UUID のまま public."user" へ、bcrypt ハッシュを加工せず account.password へ取り込む
 //     （account.providerId='credential'、account.accountId = userId）。
 //   * password.verify を bcryptjs で差し替え、パスワード変更なしでログインできる。
 //   * email_confirmed_at → emailVerified。未確認ユーザーはログイン不可（403）で、確認メールを再送する。
@@ -41,7 +41,7 @@ export function createAuth(deps: AuthDeps) {
     },
     emailVerification: {
       sendOnSignUp: true,
-      sendOnSignIn: true, // 旧 Supabase の確認リンクは無効になるため、未確認ユーザーがログインを試みたら送り直す
+      sendOnSignIn: true, // 移行前に送った確認リンクは無効のため、未確認ユーザーがログインを試みたら送り直す
       autoSignInAfterVerification: true,
       expiresIn: 24 * 60 * 60,
       sendVerificationEmail: async ({ user, url }) => deps.mailer(verificationMail(user.email, url)),

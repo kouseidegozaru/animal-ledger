@@ -156,7 +156,7 @@ describe("新規登録・パスワード再設定", () => {
     expect((await post("/sign-in/email", { email: "alice@example.test", password: "correct horse battery" })).status).toBe(401);
     expect(await auth.api.getSession({ headers: new Headers({ cookie: oldCookie }) })).toBeNull();
     const [acc] = await sql`select password from account where "userId" = ${ALICE}::uuid`;
-    expect(acc.password).toMatch(/^\$2a\$10\$/); // 旧 Supabase へ書き戻せる形式のまま
+    expect(acc.password).toMatch(/^\$2a\$10\$/); // 保存形式は bcrypt（$2a$、cost 10）のまま
     expect((await post("/reset-password", { token, newPassword: "reuse the token" })).status).toBe(400); // 使い捨て
   });
 

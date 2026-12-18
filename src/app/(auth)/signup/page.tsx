@@ -3,7 +3,6 @@ import Link from "next/link";
 import { TrackedForm } from "@/components/Tracked";
 import { redirect } from "next/navigation";
 import { signup } from "../actions";
-import { isPlanetScale } from "@/lib/backend";
 import { getSessionUser } from "@/lib/auth/server";
 import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
   const { error, next } = await searchParams;
   const safeNext = next && /^\/invite\/[0-9a-fA-F-]{36}$/.test(next) ? next : null;
-  if (isPlanetScale() && (await getSessionUser())) redirect(safeNext ?? "/dashboard");
+  if (await getSessionUser()) redirect(safeNext ?? "/dashboard");
   return (
     <div className="auth">
       <h1 style={{ textAlign: "center", marginBottom: "1rem" }}>🐾 どうぶつ台帳</h1>

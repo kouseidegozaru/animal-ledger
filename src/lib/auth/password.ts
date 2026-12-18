@@ -1,8 +1,8 @@
 // パスワードの照合・保存（Better Auth の emailAndPassword.password を差し替える）。
-//  * 照合: Supabase（GoTrue）から取り込んだ bcrypt（$2a$/$2b$/$2y$）を bcryptjs で照合する。
+//  * 照合: 移行前の認証基盤（GoTrue）から取り込んだ bcrypt（$2a$/$2b$/$2y$）を bcryptjs で照合する。
 //    bcrypt 以外（Better Auth 既定の scrypt "salt:key"）が入っていればそちらで照合する。
-//  * 保存: 計画書 §3.4 により、旧環境の保持期間中は新しく設定されたパスワードも bcrypt（$2a$、cost 10）で保存する。
-//    こうしておけば、切り戻し（R4）のときに旧 Supabase の auth.users.encrypted_password へそのまま書き戻せる。
+//  * 保存: 新しく設定されたパスワードも bcrypt（$2a$、cost 10）で保存する（計画書 §3.4。移行前の auth.users.encrypted_password と
+//    同じ形式で、切り戻し R4 用に決めたもの）。保存形式の変更は既存ハッシュの扱いを含む別の判断になるため、ここでは変えない。
 import bcrypt from "bcryptjs";
 import { verifyPassword as verifyScrypt } from "better-auth/crypto";
 

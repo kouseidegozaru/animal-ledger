@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { forgotPassword } from "../actions";
-import { isPlanetScale } from "@/lib/backend";
 import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 
-// APP_BACKEND を実行時に読む（ビルド時に旧系の 404 として固定されないように）
+// 読み取り専用モード（MAINTENANCE_READONLY）の案内を実行時に読む
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "パスワードの再設定", robots: { index: false, follow: false } };
 
-// 新バックエンド（Better Auth）のみ。旧系（Supabase）では従来どおりこの画面は無い
 export default async function ForgotPasswordPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  if (!isPlanetScale()) notFound();
   const { error } = await searchParams;
   return (
     <div className="auth">

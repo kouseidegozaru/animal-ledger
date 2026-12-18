@@ -1,4 +1,4 @@
-// 認証メール（確認・パスワード再設定）の送信。APP_BACKEND=planetscale のときだけ使う（旧系は Supabase が送る）。
+// 認証メール（確認・パスワード再設定）の送信。Better Auth から呼ばれる。
 // 送信経路は Resend の HTTP API（計画書 §3.4）。必要な環境変数: RESEND_API_KEY（secret）、MAIL_FROM（例: どうぶつ台帳 <no-reply@…>）。
 // ローカル開発では MAIL_DEV_LOG=1 でコンソールに出すだけにできる（本番では使わない）。
 

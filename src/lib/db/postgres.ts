@@ -12,7 +12,7 @@ export function createPostgres(url: string, opts: { max?: number } = {}): Pg {
     max: opts.max ?? 5,
     idle_timeout: 20,
     connect_timeout: 10,
-    // 日時の JSON 表記を Supabase（UTC）と揃える。Hyperdrive が起動パラメータを転送しない場合に備え、
+    // 日時の JSON 表記を移行前（UTC）と揃える。Hyperdrive が起動パラメータを転送しない場合に備え、
     // DB 側の既定も UTC にしておく（scripts/migrate-s4/00-roles.sql.template の ALTER DATABASE … SET timezone）。
     connection: { TimeZone: "UTC" },
     onnotice: () => {},

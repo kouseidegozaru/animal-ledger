@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { supabaseEnv } from "@/lib/supabase/env";
-import { isPlanetScale } from "@/lib/backend";
 import { getSessionUser } from "@/lib/auth/server";
 import { TrackedLink } from "@/components/Tracked";
 import { J } from "@/components/Jp";
@@ -20,7 +18,6 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 async function isSignedIn(): Promise<boolean> {
-  if (!isPlanetScale() && !supabaseEnv()) return false;
   try {
     return !!(await getSessionUser());
   } catch {
