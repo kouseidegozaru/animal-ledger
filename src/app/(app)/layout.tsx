@@ -7,6 +7,11 @@ import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 // アプリ画面は検索結果に出さない（robots.txt でも disallow）
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
+// requireUser() はセッション依存のため全ページを動的生成にする。
+// 無いとビルド時に静的生成され、未ログイン時のリダイレクト（/login 行き）が
+// キャッシュに焼き付き、ログイン済みの人も /login と /dashboard の往復になる。
+export const dynamic = "force-dynamic";
+
 const NAV = [
   ["/dashboard", "ダッシュボード"],
   ["/animals", "個体台帳"],
