@@ -10,7 +10,7 @@ export const SITE_DESCRIPTION =
   "動物取扱業 台帳アプリ。ペットホテル・販売・ブリーダー向けに、取引・保管記録、日次記録、繁殖記録、定期報告（様式第11の2）の自動集計、立入検査用の出力までをひとつの台帳で管理。記録は5年間保存。月額980円、30日間無料。";
 
 export const OPERATOR = {
-  name: "髙橋光吹",
+  name: "どうぶつ台帳運営事務局",
   email: "support@animal-ledger.app",
   disclosure: "請求があれば遅滞なく開示します",
 } as const;
